@@ -25,11 +25,27 @@
     <section class="workspace" id="forecast" aria-labelledby="forecast-title">
       <form class="controls panel" id="controls">
         <h2>Дни наблюдения</h2>
+        <div class="day-filters">
+          <label for="day-type">Тип дня</label>
+          <select id="day-type" disabled>
+            <option value="any">Любой</option>
+            <option value="workday">Будний</option>
+            <option value="rest">Выходной или праздник</option>
+          </select>
+          <label for="day-weather">Осадки</label>
+          <select id="day-weather" disabled>
+            <option value="any">Любые</option>
+            <option value="dry">Без дождя</option>
+            <option value="wet">С дождём</option>
+          </select>
+          <p id="day-count" class="day-count" role="status"></p>
+        </div>
         <label for="day-a">Основной день</label>
         <select id="day-a" disabled></select>
         <label class="toggle"><input id="compare" type="checkbox" disabled> Сравнить с другим днём</label>
         <div id="second-day" hidden>
           <label for="day-b">День для сравнения</label>
+          <p class="day-count">Из всего календаря</p>
           <select id="day-b" disabled></select>
         </div>
         <fieldset>
