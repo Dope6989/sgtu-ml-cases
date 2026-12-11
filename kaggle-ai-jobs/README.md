@@ -4,9 +4,9 @@
 
 ## Результат
 
-На независимой выборке из 140 строк модель **ExtraTrees** получила **Macro-F1 0.90714**. Полнота класса 1 составила 95.45%. Сравнение моделей, анализ данных, метрики и прогнозы приведены в выполненном [ноутбуке](ai-impact-on-jobs.ipynb).
+Лучший публичный **Macro-F1 0,88577** дал гауссовский процесс с ядром Matérn. [Ноутбук лучшей отправки](experiments/new-methods/ai-jobs-gaussian-process.ipynb) · [Лидерборд](https://www.kaggle.com/competitions/will-ai-replace-humans/leaderboard)
 
-Публичная оценка Kaggle — **Macro-F1 0,86773**. [Отправка](https://www.kaggle.com/competitions/will-ai-replace-humans/submissions) · [Ноутбук Kaggle](https://www.kaggle.com/code/halo6989/extratrees-macro-f1/edit)
+Модель **ExtraTrees** из прототипа получила **Macro-F1 0,90714** на независимой выборке из 140 строк при полноте класса 1 в 95,45%. Её публичная оценка Kaggle составила **0,86773**. [Локальные метрики](metrics.json)
 
 ## Метод
 
@@ -29,7 +29,7 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8000
 
 [Открыть форму](http://127.0.0.1:8000/) · [Описание API](http://127.0.0.1:8000/docs)
 
-Для воспроизведения скачайте официальный архив, распакуйте в `data/` и запустите `python train.py` или выполните все ячейки ноутбука. Скрипт создаёт `submission.csv`, `model.joblib` и `metrics.json`. Случайное зерно — 42. Прототип загружает сохранённую модель, поэтому исходные файлы для демонстрации не требуются. [Данные Kaggle](https://www.kaggle.com/competitions/will-ai-replace-humans/data)
+Для воспроизведения модели прототипа скачайте официальный архив, распакуйте в `data/` и запустите `python train.py`. Скрипт создаёт `submission.csv`, `model.joblib` и `metrics.json`. Случайное зерно — 42. Прототип загружает сохранённую модель, поэтому исходные файлы для демонстрации не требуются. [Данные Kaggle](https://www.kaggle.com/competitions/will-ai-replace-humans/data)
 
 Предлагаемые меры поддержки
 

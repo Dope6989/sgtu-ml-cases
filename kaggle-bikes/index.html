@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Прогноз спроса на велопрокат</title>
+  <style>
+    * { box-sizing: border-box }
+    body { font: 16px/1.5 system-ui,sans-serif; margin: 0; color: #17283a; background: #edf2f5 }
+    main { max-width: 720px; padding: 2rem 1rem; margin: auto }
+    h1 { font-size: clamp(1.7rem, 5vw, 2.8rem); margin: 0 0 .4rem; line-height: 1.15 }
+    p { margin: 0 0 1.3rem; color: #40546b }
+    form { background: white; border: 1px solid #c7d4da; border-radius: 15px; padding: 1.2rem }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: .75rem; margin-bottom: 1rem }
+    label { display: flex; flex-direction: column; gap: .25rem; font-size: .88rem }
+    input, button { font: inherit; border: 1px solid #aebfc7; border-radius: 7px; padding: .48rem .6rem }
+    input { width: 100%; background: #f7fafb }
+    button { background: #174f55; color: white; font-weight: 650; cursor: pointer; margin: 0 .4rem .3rem 0 }
+    button:disabled { opacity: .6; cursor: wait }
+    output:not(:empty) { display: block; margin-top: .75rem; white-space: pre-line; font-weight: 650 }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Прогноз спроса на велопрокат</h1>
+  <p>Выберите день и час. Модель использует погоду и расписание из конкурсного набора.</p>
+  <form>
+    <div class="fields">
+      <label>День наблюдения (1–365)
+        <input name="day" type="number" min="1" max="365" step="1" required>
+      </label>
+      <label>Час (0–23)
+        <input name="hour" type="number" min="0" max="23" step="1" required>
+      </label>
+    </div>
+    <button id="sample" type="button">Заполнить пример</button>
+    <button id="send" type="submit">Получить прогноз</button>
+    <output aria-live="polite"></output>
+  </form>
+</main>
+<script>
+  const form = document.querySelector("form");
+  const output = document.querySelector("output");
+  const send = document.querySelector("#send");
+  const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
+
+  document.querySelector("#sample").addEventListener("click", () => {
+    form.elements.day.value = 172;
+    form.elements.hour.value = 17;
+    output.textContent = "";
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    send.disabled = true;
+    output.textContent = "Вычисляю прогноз…";
+    try {
+      const response = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ day: form.elements.day.valueAsNumber, hour: form.elements.hour.valueAsNumber })
+      });
+      if (response.status === 422) {
+        output.textContent = "Проверьте день и час.";
+        return;
+      }
+      if (!response.ok) throw new Error("Prediction request failed");
+      const result = await response.json();
+      const status = result.open ? "Прокат открыт" : "Прокат закрыт";
+      output.textContent = `Прогноз аренд за час: ${number.format(result.predicted_rentals)}\n` +
+        `${status}. Температура: ${number.format(result.temperature_c)} °C.`;
+    } catch {
+      output.textContent = "Сервис недоступен. Попробуйте ещё раз.";
+    } finally {
+      send.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
