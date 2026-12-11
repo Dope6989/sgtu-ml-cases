@@ -73,6 +73,10 @@ a { color: var(--lime); text-underline-offset: .21em; }
 .scenario-a { --side: var(--lime); }
 .scenario-header { margin-bottom: 12px; }
 .scenario-header h3 { color: var(--side); }
+.scenario-header .new-game { margin-left: auto; }
+.scenario .new-game, .scenario .save-game { min-height: 34px; padding: 5px 8px; font-size: .79rem; }
+.scenario-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding-top: 11px; }
+.game-message { color: var(--muted); font-size: .79rem; }
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .scenario-identity { border-bottom: 1px solid var(--edge); padding-bottom: 12px; margin-bottom: 12px; }
 .field { display: flex; flex-direction: column; min-width: 0; gap: 5px; align-self: end; }

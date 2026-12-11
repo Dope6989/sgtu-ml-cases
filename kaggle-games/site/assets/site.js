@@ -7,10 +7,12 @@ const compareButton = byId("compare");
 const copyButton = byId("copy");
 const scoreFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
 const inputFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 4 });
+const STORAGE_KEY = "sgtu-release-games";
 
 let catalog;
 let sides;
 let activeRequest;
+let savedGames = [];
 
 function showError(message = "") {
   errorMessage.textContent = message;
@@ -39,6 +41,61 @@ function createField(name, fields) {
   return label;
 }
 
+function renderGameOptions(side) {
+  const selected = side.preset.value;
+  side.preset.replaceChildren(new Option("Свой вариант", ""));
+  for (const [label, games] of [["Демо-игры", catalog.presets], ["Мои игры", savedGames]]) {
+    if (!games.length) continue;
+    const group = document.createElement("optgroup");
+    group.label = label;
+    group.append(...games.map((game) => new Option(game.name, game.id)));
+    side.preset.append(group);
+  }
+  side.preset.value = selected;
+}
+
+function restoreGames() {
+  try {
+    const games = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
+    return Array.isArray(games) ? games.filter((game) =>
+      typeof game?.id === "string" && game.id.startsWith("own-") &&
+      typeof game.name === "string" && game.values && typeof game.values === "object"
+    ) : [];
+  } catch {
+    return [];
+  }
+}
+
+function gameMessage(side, message = "") {
+  side.message.textContent = message;
+  side.message.hidden = !message;
+}
+
+function saveGame(side) {
+  showError();
+  try {
+    if (!side.title.value.trim()) {
+      side.title.focus();
+      throw new Error(`Назовите игру в сценарии ${side.letter}.`);
+    }
+    const draft = readScenario(side);
+    if (!Object.values(draft.values).some((value) => value !== null)) {
+      throw new Error(`Заполните хотя бы один параметр сценария ${side.letter}.`);
+    }
+    const ownedId = savedGames.find((game) => game.id === side.loadedId)?.id;
+    const id = ownedId ?? `own-${globalThis.crypto?.randomUUID?.() ?? Date.now()}`;
+    const game = { id, ...draft };
+    const updated = ownedId ? savedGames.map((item) => item.id === id ? game : item) : [...savedGames, game];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    savedGames = updated;
+    sides.forEach(renderGameOptions);
+    fillScenario(side, game);
+    gameMessage(side, `«${game.name}» сохранена в этом браузере.`);
+  } catch (error) {
+    showError(error instanceof DOMException ? "Браузер не смог сохранить игру." : error.message);
+  }
+}
+
 function createScenario(letter) {
   const card = byId("scenario-template").content.firstElementChild.cloneNode(true);
   card.classList.add(`scenario-${letter.toLowerCase()}`);
@@ -46,9 +103,7 @@ function createScenario(letter) {
   card.querySelector("h3").textContent = `Сценарий ${letter}`;
   card.setAttribute("aria-label", `Сценарий ${letter}`);
   const preset = card.querySelector(".preset");
-  preset.setAttribute("aria-label", `Демо-игра для сценария ${letter}`);
-  preset.add(new Option("Свой вариант", ""));
-  for (const demo of catalog.presets) preset.add(new Option(demo.name, demo.id));
+  preset.setAttribute("aria-label", `Игра для сценария ${letter}`);
   const title = card.querySelector(".scenario-name");
   title.placeholder = `Сценарий ${letter}`;
   title.setAttribute("aria-label", `Название сценария ${letter}`);
@@ -56,9 +111,10 @@ function createScenario(letter) {
   card.querySelector(".core-fields").append(...catalog.core.map((name) => createField(name, fields)));
   card.querySelector(".detail-fields").append(...catalog.details.map((name) => createField(name, fields)));
   byId("scenario-grid").append(card);
-  const side = { letter, preset, title, fields };
+  const side = { letter, preset, title, fields, message: card.querySelector(".game-message"), loadedId: null };
+  renderGameOptions(side);
   preset.addEventListener("change", () => {
-    const example = catalog.presets.find((demo) => demo.id === preset.value);
+    const example = [...catalog.presets, ...savedGames].find((game) => game.id === preset.value);
     if (example) {
       fillScenario(side, example);
       compare();
@@ -67,16 +123,25 @@ function createScenario(letter) {
   for (const input of [title, ...fields.values()]) {
     input.addEventListener("input", () => {
       preset.value = "";
+      gameMessage(side);
       markEdited();
     });
   }
+  card.querySelector(".new-game").addEventListener("click", () => {
+    fillScenario(side, { name: "", values: {} });
+    markEdited(`Заполните параметры своей игры в сценарии ${letter}.`);
+    title.focus();
+  });
+  card.querySelector(".save-game").addEventListener("click", () => saveGame(side));
   return side;
 }
 
 function fillScenario(side, draft) {
+  side.loadedId = draft.id ?? null;
   side.title.value = draft.name;
   side.preset.value = draft.id ?? "";
   for (const [name, input] of side.fields) input.value = draft.values[name] ?? "";
+  gameMessage(side);
 }
 
 function readScenario(side) {
@@ -214,6 +279,7 @@ async function start() {
   const response = await fetch("/form");
   if (!response.ok) throw new Error();
   catalog = await response.json();
+  savedGames = restoreGames();
   sides = [createScenario("A"), createScenario("B")];
   sides.forEach((side, index) => fillScenario(side, catalog.presets[index]));
   byId("scenario-grid").removeAttribute("aria-busy");

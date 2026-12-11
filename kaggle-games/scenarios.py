@@ -31,6 +31,21 @@ PRESETS = (
     ("night", "Ночной контур", dict(genre="Shooter", year=2025, indie=0, team=34, price=29.99,
                                     multi=1, early=0, pad=1, languages=12, size=24, wishlist=75,
                                     trailer=280, engine="Unreal Engine", age=16, budget=2100)),
+    ("woodland", "Лесная тропа", dict(genre="Platformer", year=2024, indie=1, team=5, price=9.99,
+                                       multi=0, early=0, pad=1, languages=7, size=1.6, wishlist=22,
+                                       trailer=72, engine="GameMaker", age=7, budget=140)),
+    ("case-file", "Дело №17", dict(genre="Puzzle", year=2025, indie=1, team=4, price=7.99,
+                                    multi=0, early=0, pad=0, languages=4, size=0.8, wishlist=7,
+                                    trailer=24, engine="Godot", age=12, budget=90)),
+    ("workshops", "Город мастерских", dict(genre="Simulation", year=2023, indie=1, team=16,
+                                           price=19.99, multi=0, early=1, pad=0, languages=8, size=6,
+                                           wishlist=31, trailer=90, engine="Unity", age=3, budget=510)),
+    ("sunrise", "Трасса рассвета", dict(genre="Racing", year=2024, indie=0, team=45, price=39.99,
+                                        multi=1, early=0, pad=1, languages=14, size=38, wishlist=44,
+                                        trailer=210, engine="Unreal Engine", age=7, budget=3100)),
+    ("lights-out", "Дом без света", dict(genre="Horror", year=2025, indie=1, team=9, price=12.99,
+                                         multi=0, early=0, pad=1, languages=5, size=5, wishlist=28,
+                                         trailer=180, engine="Unreal Engine", age=18, budget=350)),
 )
 
 

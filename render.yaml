@@ -1,0 +1,36 @@
+envVarGroups:
+  - name: sgtu-ml-python
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.16"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+
+services:
+  - type: web
+    name: sgtu-ml-professions
+    runtime: python
+    plan: free
+    branch: main
+    rootDir: kaggle-ai-jobs
+    buildCommand: python -m pip install -r requirements-site.txt
+    startCommand: python -X utf8 -m uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: sgtu-ml-python
+
+  - type: web
+    name: sgtu-ml-game-releases
+    runtime: python
+    plan: free
+    branch: main
+    rootDir: kaggle-games
+    buildCommand: python -m pip install -r requirements-site.txt
+    startCommand: python -X utf8 -m uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: sgtu-ml-python

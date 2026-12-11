@@ -51,7 +51,7 @@
       <div class="workspace-header" id="scenarios">
         <div>
           <h2>Параметры релизов</h2>
-          <p>Загрузите пример или измените характеристики проекта.</p>
+          <p>Выберите демо-игру или добавьте свою и сравните варианты.</p>
         </div>
         <div class="actions">
           <button type="button" class="button secondary" id="copy" disabled>Копировать A в B <span aria-hidden="true">→</span></button>
@@ -80,9 +80,10 @@
       <div class="scenario-header">
         <span class="tag"></span>
         <h3></h3>
+        <button type="button" class="button secondary new-game"><span aria-hidden="true">+</span> Своя игра</button>
       </div>
       <div class="field-grid scenario-identity">
-        <label class="field"><span>Демо-игра</span><select class="preset"></select></label>
+        <label class="field"><span>Выбрать игру</span><select class="preset"></select></label>
         <label class="field"><span>Название сценария</span><input class="scenario-name" type="text" maxlength="80" autocomplete="off"></label>
       </div>
       <div class="field-grid core-fields"></div>
@@ -90,6 +91,10 @@
         <summary>Дополнительные параметры <span class="chevron" aria-hidden="true"></span></summary>
         <div class="field-grid detail-fields"></div>
       </details>
+      <div class="scenario-footer">
+        <button type="button" class="button secondary save-game">Сохранить игру</button>
+        <p class="game-message" role="status" hidden></p>
+      </div>
     </article>
   </template>
 
