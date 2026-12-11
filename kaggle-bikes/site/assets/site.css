@@ -65,6 +65,10 @@ legend { padding: 0; font-size: .82rem; font-weight: 700; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--green); }
 .legend span:nth-child(2) .swatch { background: var(--blue); }
+.chart-wrap { position: relative; }
+.chart-tooltip { position: absolute; z-index: 1; pointer-events: none; max-width: 100%; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); box-shadow: 0 3px 14px #172a2226; font-size: .82rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.chart-tooltip p { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); }
+.chart-tooltip p strong { color: #172a22; }
 canvas { width: 100%; display: block; height: clamp(220px, 30vw, 340px); cursor: crosshair; }
 .hour-control { display: grid; grid-template-columns: minmax(100px, max-content) 1fr; align-items: center; gap: 10px; margin-top: 6px; }
 .hour-control label { font-weight: 680; font-size: .85rem; }

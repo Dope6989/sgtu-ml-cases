@@ -50,7 +50,10 @@
           <p class="status" id="status" role="status">Загружаем прогноз…</p>
           <div id="chart-content" hidden>
             <div class="legend" id="legend"></div>
-            <canvas id="chart" aria-hidden="true"></canvas>
+            <div class="chart-wrap">
+              <canvas id="chart" aria-hidden="true"></canvas>
+              <div id="chart-tooltip" class="chart-tooltip" aria-hidden="true" hidden></div>
+            </div>
             <div class="hour-control">
               <label for="hour">Час <output id="hour-value" for="hour">17:00</output></label>
               <input id="hour" type="range" min="0" max="23" step="1" value="17">

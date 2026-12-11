@@ -4,6 +4,7 @@ const selectorB = byId("day-b");
 const compare = byId("compare");
 const hourInput = byId("hour");
 const chart = byId("chart");
+const tooltip = byId("chart-tooltip");
 const context = chart.getContext("2d");
 const colors = ["#17684d", "#365ab2"];
 const format = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
@@ -15,6 +16,39 @@ let plot;
 
 const time = (hour) => `${String(hour).padStart(2, "0")}:00`;
 const dayName = (day) => `День ${day.day} · ${day.weekday.toLowerCase()}`;
+
+function hourAt(x) {
+  const hour = Math.round(23 * (x - plot.left) / (plot.right - plot.left));
+  return Math.max(0, Math.min(23, hour));
+}
+
+function showTooltip(event) {
+  if (!plot || !forecasts.length || event.pointerType === "touch") return;
+  const bounds = chart.getBoundingClientRect();
+  const x = event.clientX - bounds.left;
+  const y = event.clientY - bounds.top;
+  const hour = hourAt(x);
+  if (tooltip.hidden || tooltip.dataset.hour !== String(hour)) {
+    tooltip.dataset.hour = hour;
+    const heading = document.createElement("strong");
+    heading.textContent = time(hour);
+    const rows = forecasts.map((day) => {
+      const row = document.createElement("p");
+      const value = document.createElement("strong");
+      value.textContent = integer.format(day.hours[hour].predicted_rentals);
+      row.append(forecasts.length === 1 ? "Аренд за час" : `День ${day.day} · аренд`, value);
+      return row;
+    });
+    tooltip.replaceChildren(heading, ...rows);
+    tooltip.hidden = false;
+  }
+  const gap = 12;
+  const { offsetWidth: width, offsetHeight: height } = tooltip;
+  const left = x + gap + width <= bounds.width ? x + gap : x - gap - width;
+  const top = y + gap + height <= bounds.height ? y + gap : y - gap - height;
+  tooltip.style.left = `${Math.max(0, left)}px`;
+  tooltip.style.top = `${Math.max(0, top)}px`;
+}
 
 async function get(path, signal) {
   const response = await fetch(path, { signal });
@@ -154,6 +188,7 @@ async function update() {
     const results = await Promise.all(selected.map((day) => getForecast(day, controller.signal)));
     if (controller.signal.aborted) return;
     forecasts = results;
+    tooltip.hidden = true;
     renderSummaries();
     byId("chart-content").hidden = false;
     byId("data-panel").hidden = false;
@@ -196,11 +231,12 @@ async function start() {
 
 byId("controls").addEventListener("submit", (event) => event.preventDefault());
 hourInput.addEventListener("input", renderHour);
+chart.addEventListener("pointermove", showTooltip);
+chart.addEventListener("pointerleave", () => { tooltip.hidden = true; });
 chart.addEventListener("click", (event) => {
   if (!plot) return;
   const x = event.clientX - chart.getBoundingClientRect().left;
-  const hour = Math.round(23 * (x - plot.left) / (plot.right - plot.left));
-  hourInput.value = Math.max(0, Math.min(23, hour));
+  hourInput.value = hourAt(x);
   renderHour();
 });
 new ResizeObserver(drawChart).observe(chart);
