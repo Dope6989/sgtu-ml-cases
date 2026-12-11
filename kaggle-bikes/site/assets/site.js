@@ -4,6 +4,7 @@ const selectorB = byId("day-b");
 const compare = byId("compare");
 const hourInput = byId("hour");
 const chart = byId("chart");
+const guide = byId("chart-guide");
 const tooltip = byId("chart-tooltip");
 const context = chart.getContext("2d");
 const colors = ["#17684d", "#365ab2"];
@@ -28,6 +29,8 @@ function showTooltip(event) {
   const x = event.clientX - bounds.left;
   const y = event.clientY - bounds.top;
   const hour = hourAt(x);
+  guide.style.left = `${Math.max(plot.left, Math.min(plot.right, x))}px`;
+  guide.hidden = false;
   if (tooltip.hidden || tooltip.dataset.hour !== String(hour)) {
     tooltip.dataset.hour = hour;
     const heading = document.createElement("strong");
@@ -48,6 +51,11 @@ function showTooltip(event) {
   const top = y + gap + height <= bounds.height ? y + gap : y - gap - height;
   tooltip.style.left = `${Math.max(0, left)}px`;
   tooltip.style.top = `${Math.max(0, top)}px`;
+}
+
+function hideHover() {
+  guide.hidden = true;
+  tooltip.hidden = true;
 }
 
 async function get(path, signal) {
@@ -93,7 +101,13 @@ function drawChart() {
   chart.width = Math.round(width * ratio);
   chart.height = Math.round(height * ratio);
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  const area = { left: 44, right: width - 18, top: 12, bottom: height - 23 };
+  const styles = getComputedStyle(chart);
+  const area = {
+    left: parseFloat(styles.getPropertyValue("--plot-start")),
+    right: width - parseFloat(styles.getPropertyValue("--plot-end")),
+    top: parseFloat(styles.getPropertyValue("--plot-top")),
+    bottom: height - parseFloat(styles.getPropertyValue("--plot-bottom")),
+  };
   plot = area;
   const maximum = Math.max(100, ...forecasts.flatMap((day) => day.hours.map((hour) => hour.predicted_rentals)));
   const step = Math.ceil(maximum / 400) * 100;
@@ -114,17 +128,8 @@ function drawChart() {
   }
   context.textAlign = "center";
   for (const hour of [0, 4, 8, 12, 16, 20, 23]) context.fillText(time(hour), x(hour), height - 5);
-  const selected = Number(hourInput.value);
-  context.strokeStyle = "#7d8c85";
-  context.setLineDash([4, 4]);
-  context.beginPath();
-  context.moveTo(x(selected), area.top);
-  context.lineTo(x(selected), area.bottom);
-  context.stroke();
-  context.setLineDash([]);
   forecasts.forEach((day, index) => {
     context.strokeStyle = colors[index];
-    context.fillStyle = colors[index];
     context.lineWidth = 2.5;
     context.lineJoin = "round";
     context.beginPath();
@@ -134,14 +139,22 @@ function drawChart() {
       else context.lineTo(...position);
     });
     context.stroke();
+  });
+  const selected = Number(hourInput.value);
+  forecasts.forEach((day, index) => {
+    context.fillStyle = colors[index];
+    context.strokeStyle = "#fcfdf9";
+    context.lineWidth = 2;
     context.beginPath();
-    context.arc(x(selected), y(day.hours[selected].predicted_rentals), 4, 0, 2 * Math.PI);
+    context.arc(x(selected), y(day.hours[selected].predicted_rentals), 5, 0, 2 * Math.PI);
     context.fill();
+    context.stroke();
   });
 }
 
 function renderHour() {
   const selected = Number(hourInput.value);
+  byId("hour-control").style.setProperty("--hour-position", `${selected / 23 * 100}%`);
   byId("hour-value").textContent = time(selected);
   hourInput.setAttribute("aria-valuetext", time(selected));
   byId("hour-readout").replaceChildren(...forecasts.map((day) => {
@@ -188,7 +201,7 @@ async function update() {
     const results = await Promise.all(selected.map((day) => getForecast(day, controller.signal)));
     if (controller.signal.aborted) return;
     forecasts = results;
-    tooltip.hidden = true;
+    hideHover();
     renderSummaries();
     byId("chart-content").hidden = false;
     byId("data-panel").hidden = false;
@@ -232,12 +245,15 @@ async function start() {
 byId("controls").addEventListener("submit", (event) => event.preventDefault());
 hourInput.addEventListener("input", renderHour);
 chart.addEventListener("pointermove", showTooltip);
-chart.addEventListener("pointerleave", () => { tooltip.hidden = true; });
+chart.addEventListener("pointerleave", hideHover);
 chart.addEventListener("click", (event) => {
   if (!plot) return;
   const x = event.clientX - chart.getBoundingClientRect().left;
   hourInput.value = hourAt(x);
   renderHour();
 });
-new ResizeObserver(drawChart).observe(chart);
+new ResizeObserver(() => {
+  hideHover();
+  drawChart();
+}).observe(chart);
 start().catch(() => { byId("status").textContent = "Сервис пока недоступен. Обновите страницу через минуту."; });

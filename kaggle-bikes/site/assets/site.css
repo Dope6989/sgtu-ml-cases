@@ -65,14 +65,21 @@ legend { padding: 0; font-size: .82rem; font-weight: 700; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--green); }
 .legend span:nth-child(2) .swatch { background: var(--blue); }
+#chart-content { --plot-start: 44px; --plot-end: 18px; --plot-top: 12px; --plot-bottom: 23px; }
 .chart-wrap { position: relative; }
+.chart-guide { position: absolute; top: var(--plot-top); bottom: var(--plot-bottom); border-inline-start: 1px dashed #7d8c85; pointer-events: none; }
 .chart-tooltip { position: absolute; z-index: 1; pointer-events: none; max-width: 100%; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); box-shadow: 0 3px 14px #172a2226; font-size: .82rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .chart-tooltip p { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); }
 .chart-tooltip p strong { color: #172a22; }
 canvas { width: 100%; display: block; height: clamp(220px, 30vw, 340px); cursor: crosshair; }
-.hour-control { display: grid; grid-template-columns: minmax(100px, max-content) 1fr; align-items: center; gap: 10px; margin-top: 6px; }
-.hour-control label { font-weight: 680; font-size: .85rem; }
-.hour-control input { min-width: 0; width: 100%; }
+.hour-control { --thumb-size: 16px; }
+.hour-control input { appearance: none; display: block; width: calc(100% - var(--plot-start) - var(--plot-end) + var(--thumb-size)); height: 24px; margin: 0 0 0 calc(var(--plot-start) - var(--thumb-size) / 2); background: transparent; padding: 0; cursor: ew-resize; }
+.hour-control input::-webkit-slider-runnable-track { height: 4px; background: var(--line); border-radius: 2px; }
+.hour-control input::-moz-range-track { height: 4px; background: var(--line); border-radius: 2px; }
+.hour-control input::-webkit-slider-thumb { appearance: none; width: var(--thumb-size); height: var(--thumb-size); margin-top: -6px; border: 2px solid var(--surface); border-radius: 50%; background: var(--green); }
+.hour-control input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb-size); height: var(--thumb-size); border: 2px solid var(--surface); border-radius: 50%; background: var(--green); }
+.hour-label { position: relative; margin-inline: var(--plot-start) var(--plot-end); height: 22px; }
+.hour-label output { position: absolute; left: var(--hour-position, 73.91%); transform: translateX(-50%); padding: 2px 6px; border-radius: 6px; background: #eef4ea; color: var(--green); font-size: .77rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hour-readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 7px; margin-top: 8px; }
 .hour-readout p { padding: 8px 10px; border-radius: 8px; background: #eef4ea; color: var(--muted); line-height: 1.5; font-size: .8rem; }
 .hour-readout p:nth-child(2) { background: #edf1fb; }
