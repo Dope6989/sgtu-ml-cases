@@ -24,6 +24,7 @@ RAW_COLUMNS = (
     "age", "eur", "gbp", "budget",
 )
 CATEGORICAL = ["genre", "engine", "age"]
+AGE_RATINGS = (3, 7, 12, 16, 18)
 RANGES = {
     "year": (2012, 2025), "team": (1, 3000), "price": (0, 300),
     "languages": (1, 100), "size": (0, 700), "wishlist": (0, 6000),
@@ -40,6 +41,9 @@ FULL_WEIGHT_PREFIXES = ("genre_", "age_", "wishlist_missing", "trailer_missing")
 
 def input_features(raw):
     base = raw.drop(columns=["id", "title", "platform", "eur", "gbp", "budget"]).copy()
+    # Keep one rating's category independent of missing ratings in adjacent rows.
+    age = pd.to_numeric(base["age"], errors="coerce")
+    base["age"] = age.where(age.isin(AGE_RATINGS)).astype("Int64")
     for column in CATEGORICAL:
         base[column] = base[column].astype("string").fillna("missing").astype(object)
     for column, (low, high) in RANGES.items():

@@ -1,38 +1,59 @@
-"""Локальная демонстрация модели соревнования."""
+"""Profession assessment and comparison for the Kaggle AI case."""
+
 from contextlib import asynccontextmanager
-import re
+from math import isfinite
+from pathlib import Path
 
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict
 
-from train import CLASS, CONFIG, DAY, HOUR, ROOT, TASK, predict
+from profiles import FIELDS, build_form
+
+
+ROOT = Path(__file__).resolve().parent
+SITE = ROOT / "site"
+TITLE = "ИИ и профессии"
+
+
+class Comparison(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    left: dict
+    right: dict
+
+
+class Prediction(BaseModel):
+    job_at_risk: int
+    probability: float
+    threshold: float
 
 
 @asynccontextmanager
 async def lifespan(app):
-    app.state.bundle = joblib.load(ROOT / "model.joblib")
+    bundle = joblib.load(ROOT / "experiments" / "new-methods" / "model.joblib")
+    if tuple(bundle["features"]) != FIELDS:
+        raise RuntimeError("Схема модели не совпадает с формой профессии.")
+    app.state.bundle = bundle
+    app.state.form = build_form((ROOT / "DATA_DICTIONARY.md").read_text(encoding="utf-8"))
     yield
 
 
-app = FastAPI(title=CONFIG["title"], lifespan=lifespan)
+app = FastAPI(title=TITLE, lifespan=lifespan)
+app.mount("/assets", StaticFiles(directory=SITE / "assets"), name="assets")
 
 
 @app.get("/", include_in_schema=False)
 def home():
-    return FileResponse(ROOT / "index.html")
+    return FileResponse(SITE / "index.html")
 
 
 @app.get("/form", include_in_schema=False)
 def form(request: Request):
-    fields = request.app.state.bundle["fields"]
-    labels = {}
-    if TASK == "jobs":
-        dictionary = ROOT / "DATA_DICTIONARY.md"
-        if dictionary.exists():
-            labels = dict(re.findall(r"^\| `(f\d{2})` \| (.*?) \|$", dictionary.read_text(), re.M))
-    return {"title": CONFIG["title"], "task": TASK, "fields": fields, "labels": labels}
+    return {"title": TITLE, "task": "jobs", **request.app.state.form}
 
 
 @app.get("/health")
@@ -40,40 +61,42 @@ def health(request: Request):
     return {"status": "ok", "model": request.app.state.bundle["name"]}
 
 
-@app.post("/predict")
-def make_prediction(payload: dict, request: Request):
-    bundle = request.app.state.bundle
-    fields = bundle["fields"]
+def validate_profile(profile, fields):
+    if set(profile) - fields.keys():
+        raise HTTPException(422, detail=["Используйте только характеристики из формы."])
     errors = []
-    if not payload or not set(payload).issubset(fields):
-        errors.append("Укажите профиль с полями из формы.")
-    for name, spec in fields.items():
-        value = payload.get(name)
+    for key, value in profile.items():
         if value is None:
             continue
-        if spec["kind"] == "number":
-            if type(value) not in (int, float) or not (-float("inf") < value < float("inf")):
-                errors.append(f"{name} — требуется конечное число.")
-            elif (name == HOUR and (value % 1 or not 0 <= value <= 23)
-                  or name == DAY and (value % 1 or not 1 <= value <= 365)):
-                errors.append(f"{name} — неверное значение для календаря.")
-            elif TASK == "jobs" and not 0 <= value <= 100:
-                errors.append(f"{name} — значение должно быть от 0 до 100.")
-        elif not isinstance(value, str) or value not in spec["options"]:
-            errors.append(f"{name} — выберите значение из списка.")
-    if TASK == "bikes" and any(payload.get(name) is None for name in (HOUR, DAY, "Работа велопроката")):
-        errors.append("Заполните день, час и статус работы велопроката.")
-    if not any(value is not None for value in payload.values()):
-        errors.append("Заполните хотя бы одно поле.")
+        spec = fields[key]
+        numeric = type(value) in (int, float) and spec["min"] <= value <= spec["max"]
+        if not numeric or not isfinite(value):
+            errors.append(f"{spec['label']} — введите число от {spec['min']} до {spec['max']}.")
+        elif "options" in spec and value % 1:
+            errors.append(f"{spec['label']} — выберите значение из списка.")
+    if not any(value is not None for value in profile.values()):
+        errors.append("Заполните хотя бы одну характеристику.")
     if errors:
         raise HTTPException(422, detail=errors)
-    row = pd.DataFrame([{name: payload.get(name) if payload.get(name) is not None
-                         else (float("nan") if spec["kind"] == "number" else None)
-                         for name, spec in fields.items()}], columns=list(fields))
-    score = float(predict(bundle, row)[0])
-    if TASK == "bikes":
-        return {"predicted_rentals": round(score, 2)}
-    if CLASS:
-        return {"job_at_risk": int(score >= bundle["threshold"]), "probability": score,
-                "threshold": bundle["threshold"]}
-    return {"target": score}
+
+
+def score_profiles(profiles, request):
+    fields = request.app.state.form["fields"]
+    bundle = request.app.state.bundle
+    for profile in profiles:
+        validate_profile(profile, fields)
+    frame = pd.DataFrame(profiles, columns=FIELDS, dtype=float)
+    scores = bundle["model"].predict_proba(frame)[:, 1]
+    threshold = bundle["threshold"]
+    return [Prediction(job_at_risk=int(score >= threshold), probability=float(score), threshold=threshold)
+            for score in scores]
+
+
+@app.post("/predict", response_model=Prediction)
+def predict(payload: dict, request: Request):
+    return score_profiles([payload], request)[0]
+
+
+@app.post("/compare", response_model=list[Prediction])
+def compare(payload: Comparison, request: Request):
+    return score_profiles([payload.left, payload.right], request)

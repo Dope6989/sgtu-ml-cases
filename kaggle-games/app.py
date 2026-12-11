@@ -1,38 +1,59 @@
-"""Локальная демонстрация модели соревнования."""
+"""Pre-release scenario comparison for the Kaggle games case."""
+
 from contextlib import asynccontextmanager
-import re
+from math import isfinite
+from pathlib import Path
+from threading import Lock
 
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict
 
-from train import CLASS, CONFIG, DAY, HOUR, ROOT, TASK, predict
+from leaderboard.v7 import predict as score_games
+from scenarios import build_form
+
+
+ROOT = Path(__file__).resolve().parent
+SITE = ROOT / "site"
+TITLE = "Сценарии релиза"
+
+
+class Comparison(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    left: dict
+    right: dict
+
+
+class Prediction(BaseModel):
+    target: float
 
 
 @asynccontextmanager
 async def lifespan(app):
-    app.state.bundle = joblib.load(ROOT / "model.joblib")
+    bundle = joblib.load(ROOT / "leaderboard" / "model.joblib")
+    app.state.bundle = bundle
+    app.state.form = build_form(bundle["input_columns"])
+    # v7 sets native library thread limits around prediction, so keep those calls sequential.
+    app.state.prediction_lock = Lock()
     yield
 
 
-app = FastAPI(title=CONFIG["title"], lifespan=lifespan)
+app = FastAPI(title=TITLE, lifespan=lifespan)
+app.mount("/assets", StaticFiles(directory=SITE / "assets"), name="assets")
 
 
 @app.get("/", include_in_schema=False)
 def home():
-    return FileResponse(ROOT / "index.html")
+    return FileResponse(SITE / "index.html")
 
 
 @app.get("/form", include_in_schema=False)
 def form(request: Request):
-    fields = request.app.state.bundle["fields"]
-    labels = {}
-    if TASK == "jobs":
-        dictionary = ROOT / "data/README.md"
-        if dictionary.exists():
-            labels = dict(re.findall(r"^\| `(f\d{2})` \| (.*?) \|$", dictionary.read_text(), re.M))
-    return {"title": CONFIG["title"], "task": TASK, "fields": fields, "labels": labels}
+    return {"title": TITLE, "task": "games", "labels": {}, **request.app.state.form}
 
 
 @app.get("/health")
@@ -40,40 +61,50 @@ def health(request: Request):
     return {"status": "ok", "model": request.app.state.bundle["name"]}
 
 
-@app.post("/predict")
-def make_prediction(payload: dict, request: Request):
-    bundle = request.app.state.bundle
-    fields = bundle["fields"]
+def validate_profile(profile, fields):
+    if set(profile) - fields.keys():
+        raise HTTPException(422, detail=["Используйте только параметры из формы."])
     errors = []
-    if not payload or not set(payload).issubset(fields):
-        errors.append("Укажите профиль с полями из формы.")
-    for name, spec in fields.items():
-        value = payload.get(name)
+    for name, value in profile.items():
         if value is None:
             continue
-        if spec["kind"] == "number":
-            if type(value) not in (int, float) or not (-float("inf") < value < float("inf")):
-                errors.append(f"{name} — требуется конечное число.")
-            elif (name == HOUR and (value % 1 or not 0 <= value <= 23)
-                  or name == DAY and (value % 1 or not 1 <= value <= 365)):
-                errors.append(f"{name} — неверное значение для календаря.")
-            elif TASK == "jobs" and not 0 <= value <= 100:
-                errors.append(f"{name} — значение должно быть от 0 до 100.")
-        elif not isinstance(value, str) or value not in spec["options"]:
-            errors.append(f"{name} — выберите значение из списка.")
-    if TASK == "bikes" and any(payload.get(name) is None for name in (HOUR, DAY, "Работа велопроката")):
-        errors.append("Заполните день, час и статус работы велопроката.")
-    if not any(value is not None for value in payload.values()):
-        errors.append("Заполните хотя бы одно поле.")
+        field = fields[name]
+        if field["kind"] == "number":
+            if type(value) not in (int, float) or (type(value) is float and not isfinite(value)):
+                errors.append(f"{field['label']} — введите число.")
+                continue
+            if value < field.get("min", float("-inf")) or value > field.get("max", float("inf")):
+                errors.append(f"{field['label']} — значение вне диапазона формы.")
+                continue
+            if field.get("step") == 1 and value % 1:
+                errors.append(f"{field['label']} — введите целое число.")
+                continue
+        if "options" in field and value not in field["options"]:
+            errors.append(f"{field['label']} — выберите значение из списка.")
+    if not any(value is not None for value in profile.values()):
+        errors.append("Заполните хотя бы один параметр сценария.")
     if errors:
         raise HTTPException(422, detail=errors)
-    row = pd.DataFrame([{name: payload.get(name) if payload.get(name) is not None
-                         else (float("nan") if spec["kind"] == "number" else None)
-                         for name, spec in fields.items()}], columns=list(fields))
-    score = float(predict(bundle, row)[0])
-    if TASK == "bikes":
-        return {"predicted_rentals": round(score, 2)}
-    if CLASS:
-        return {"job_at_risk": int(score >= bundle["threshold"]), "probability": score,
-                "threshold": bundle["threshold"]}
-    return {"target": score}
+
+
+def score_profiles(profiles, request):
+    fields = request.app.state.form["fields"]
+    for profile in profiles:
+        validate_profile(profile, fields)
+    rows = pd.DataFrame(profiles, columns=list(fields))
+    for name, field in fields.items():
+        if field["kind"] == "number":
+            rows[name] = rows[name].astype(float)
+    with request.app.state.prediction_lock:
+        scores = score_games(request.app.state.bundle, rows)
+    return [Prediction(target=float(score)) for score in scores]
+
+
+@app.post("/predict", response_model=Prediction)
+def predict(payload: dict, request: Request):
+    return score_profiles([payload], request)[0]
+
+
+@app.post("/compare", response_model=list[Prediction])
+def compare(payload: Comparison, request: Request):
+    return score_profiles([payload.left, payload.right], request)

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121621">
+  <title>Сценарии релиза</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true"></span>Сценарии релиза</a>
+      <nav aria-label="Разделы сайта">
+        <a href="#scenarios">Параметры</a>
+        <a href="#method">О модели <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro" id="overview" aria-labelledby="page-title">
+      <h1 id="page-title">Какой релиз<br>выглядит сильнее?</h1>
+      <p>Сравните два проекта до релиза или поменяйте один параметр, например цену, и посмотрите, как изменится оценка модели.</p>
+    </section>
+
+    <section class="board" id="board" aria-labelledby="board-title">
+      <div class="board-header">
+        <h2 id="board-title">Сравнение сценариев</h2>
+        <p id="status" role="status">Загрузка демосценариев…</p>
+      </div>
+      <div class="scores" id="scores" aria-live="polite" aria-atomic="true" aria-busy="true">
+        <article class="score score-a" id="score-a">
+          <div class="score-heading"><span class="tag">A</span><h3 id="name-a">Сценарий A</h3></div>
+          <div class="score-value"><strong id="value-a">—</strong><span>из 100 баллов</span></div>
+          <div class="score-track" aria-hidden="true"><span id="bar-a"></span></div>
+        </article>
+        <article class="score score-b" id="score-b">
+          <div class="score-heading"><span class="tag">B</span><h3 id="name-b">Сценарий B</h3></div>
+          <div class="score-value"><strong id="value-b">—</strong><span>из 100 баллов</span></div>
+          <div class="score-track" aria-hidden="true"><span id="bar-b"></span></div>
+        </article>
+      </div>
+      <div class="verdict" id="verdict" hidden>
+        <strong id="leader"></strong><span id="difference"></span>
+      </div>
+    </section>
+
+    <form class="workspace" id="release-form" novalidate>
+      <div class="workspace-header" id="scenarios">
+        <div>
+          <h2>Параметры релизов</h2>
+          <p>Загрузите пример или измените характеристики проекта.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="button secondary" id="copy" disabled>Копировать A в B <span aria-hidden="true">→</span></button>
+          <button type="submit" class="button primary" id="compare" disabled>Сравнить сценарии</button>
+        </div>
+      </div>
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <div class="scenario-grid" id="scenario-grid" aria-busy="true"></div>
+    </form>
+
+    <details class="change-panel" id="changes" hidden>
+      <summary>Различия в параметрах <span id="change-count"></span></summary>
+      <div id="change-list"></div>
+    </details>
+
+    <section class="method" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">Как читать сравнение</h2>
+      <p>Ансамбль v7 ранжирует игры по дорелизным характеристикам. Баллы показывают относительную оценку модели. Разница между сценариями отражает реакцию модели на введённые параметры.</p>
+      <p>Лучший результат команды на публичной части соревнования — ROC-AUC 0,87476. Демо-игры вымышлены. Диапазоны формы соответствуют признакам, на которых обучена модель.</p>
+      <a href="https://www.kaggle.com/competitions/case3-game" target="_blank" rel="noopener">Условия и данные на Kaggle <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <template id="scenario-template">
+    <article class="scenario">
+      <div class="scenario-header">
+        <span class="tag"></span>
+        <h3></h3>
+      </div>
+      <div class="field-grid scenario-identity">
+        <label class="field"><span>Демо-игра</span><select class="preset"></select></label>
+        <label class="field"><span>Название сценария</span><input class="scenario-name" type="text" maxlength="80" autocomplete="off"></label>
+      </div>
+      <div class="field-grid core-fields"></div>
+      <details class="extra">
+        <summary>Дополнительные параметры <span class="chevron" aria-hidden="true"></span></summary>
+        <div class="field-grid detail-fields"></div>
+      </details>
+    </article>
+  </template>
+
+  <footer class="container footer">Учебный проект СГТУ · We didn’t test</footer>
+  <noscript><p class="container">Для сравнения сценариев включите JavaScript.</p></noscript>
+</body>
+</html>

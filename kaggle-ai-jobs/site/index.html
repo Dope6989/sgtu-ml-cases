@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>ИИ и профессии</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#assessment"><span class="brand-mark" aria-hidden="true"></span>ИИ и профессии</a>
+      <nav aria-label="Разделы сайта">
+        <a href="#assessment" aria-current="location">Оценка</a>
+        <a href="#comparison">Сравнение</a>
+        <a href="#training">План обучения</a>
+      </nav>
+      <a class="model-link" href="#model">О модели <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro" id="assessment" aria-labelledby="page-title">
+      <h1 id="page-title">Где ИИ может<br class="intro-break"> ускорить работу</h1>
+      <p>Оцените потенциал профессии и выберите, с какой задачи начать обучение команды.</p>
+    </section>
+
+    <div class="assessment-grid">
+      <section class="panel profile-panel" aria-labelledby="profile-title">
+        <div class="panel-heading">
+          <h2 id="profile-title">Профиль профессии</h2>
+          <p>Начните с демопрофиля и уточните характеристики работы.</p>
+        </div>
+        <form id="profile-form" novalidate>
+          <fieldset>
+            <legend>Демопрофили</legend>
+            <div class="preset-grid" id="presets" aria-busy="true"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Основные характеристики</legend>
+            <div class="field-grid" id="quick-fields"></div>
+          </fieldset>
+          <details class="advanced" id="advanced">
+            <summary><span>Все 50 характеристик</span><span class="chevron" aria-hidden="true"></span></summary>
+            <div class="advanced-body">
+              <p>Пустые поля модель заполняет при обработке данных.</p>
+              <div id="profile-groups"></div>
+            </div>
+          </details>
+          <div class="form-actions">
+            <button type="submit" class="button primary" id="assess" disabled>Оценить профиль <span aria-hidden="true">→</span></button>
+            <button type="button" class="button reset" id="reset-profile" disabled>Сбросить изменения</button>
+          </div>
+          <p class="error" id="profile-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="panel result-panel" aria-labelledby="result-title">
+        <div class="result-top">
+          <div>
+            <h2 id="result-title">Результат модели</h2>
+            <p id="result-profile">Загрузка профиля…</p>
+          </div>
+          <span class="class-badge" id="result-class" hidden></span>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge" id="gauge" role="meter" aria-label="Вероятность класса 1" aria-valuemin="0" aria-valuemax="100">
+            <div class="gauge-center">
+              <strong id="result-score">—</strong>
+              <span>Вероятность<br>класса 1</span>
+            </div>
+          </div>
+        </div>
+        <div class="result-detail" aria-live="polite" aria-atomic="true">
+          <h3 id="result-heading">Получаем прогноз</h3>
+          <p id="result-description"></p>
+          <p class="threshold" id="result-threshold"></p>
+        </div>
+        <a class="result-link" href="#training">Посмотреть меры поддержки <span aria-hidden="true">↘</span></a>
+      </section>
+    </div>
+
+    <section class="section" id="comparison" aria-labelledby="comparison-title">
+      <div class="section-heading">
+        <h2 id="comparison-title">Сравните два профиля</h2>
+        <p>Сопоставьте демопрофили или добавьте текущий вариант с вашими правками.</p>
+      </div>
+      <div class="panel comparison-panel">
+        <form id="comparison-form">
+          <label for="left-profile">Первый профиль</label>
+          <select id="left-profile" required disabled></select>
+          <label for="right-profile">Второй профиль</label>
+          <select id="right-profile" required disabled></select>
+          <button type="submit" class="button primary" id="compare" disabled>Сравнить профили <span aria-hidden="true">→</span></button>
+          <p class="error" id="comparison-error" role="alert" hidden></p>
+        </form>
+        <div class="comparison-result" id="comparison-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section" id="training" aria-labelledby="training-title">
+      <div class="section-heading">
+        <h2 id="training-title">План поддержки команды</h2>
+        <p id="training-summary">Выберите профиль, чтобы получить ориентир для обучения.</p>
+      </div>
+      <div class="training-grid">
+        <article class="panel training-card"><h3>Практикум</h3><p id="training-practice"></p></article>
+        <article class="panel training-card"><h3>Наставник</h3><p id="training-mentor"></p></article>
+        <article class="panel training-card"><h3>Время на обучение</h3><p id="training-time"></p></article>
+      </div>
+    </section>
+
+    <section class="section model-details" id="model" aria-labelledby="model-title">
+      <h2 id="model-title">Как читать оценку</h2>
+      <p>Класс 1 соответствует оценке, что языковые модели могут существенно ускорить выполнение как минимум половины рабочих задач с учётом их весов. Оценка относится к профилю профессии и помогает обсуждать обучение сотрудников. Демопрофили составлены для учебного примера.</p>
+      <p>Используется сохранённый гауссовский процесс с ядром Matérn. Характеристики профессий взяты из O*NET, метки — из исследования <i>GPTs are GPTs</i>. Организаторы адаптировали данные для соревнования.</p>
+      <a href="https://www.kaggle.com/competitions/will-ai-replace-humans" target="_blank" rel="noopener">Условия и данные на Kaggle <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer class="container footer">Учебный проект СГТУ · We didn’t test</footer>
+  <noscript><p class="container">Для расчёта и сравнения профилей включите JavaScript.</p></noscript>
+</body>
+</html>
