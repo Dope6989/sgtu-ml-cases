@@ -3,149 +3,161 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7fb">
-  <title>ИИ и профессии</title>
-  <link rel="stylesheet" href="/assets/site.css">
-  <script src="/assets/site.js" defer></script>
+  <meta name="theme-color" content="#eef4f9">
+  <title>Заменит ли ИИ человека?</title>
+  <link rel="stylesheet" href="/assets/top-design.css">
+  <link rel="stylesheet" href="/assets/site.css?v=design8">
+  <script src="/assets/site.js?v=design8" defer></script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#assessment"><span class="brand-mark" aria-hidden="true"></span>ИИ и профессии</a>
-      <nav aria-label="Разделы сайта">
+<body class="jobs-page">
+  <main>
+    <section class="intro photo-banner" aria-labelledby="page-title">
+      <nav class="container banner-nav" aria-label="Разделы сайта">
         <a href="#assessment" aria-current="location">Оценка</a>
         <a href="#comparison">Сравнение</a>
-        <a href="#training">План обучения</a>
+        <a href="/model">О модели</a>
       </nav>
-      <a class="model-link" href="#model">О модели <span aria-hidden="true">↗</span></a>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="intro" id="assessment" aria-labelledby="page-title">
-      <h1 id="page-title">Где ИИ может<br class="intro-break"> ускорить работу</h1>
-      <p>Оцените, может ли ИИ существенно ускорить выполнение как минимум половины задач профессии с учётом их весов. По результату выберите, с чего начать обучение команды.</p>
+      <div class="container intro-content">
+        <h1 id="page-title">Заменит ли ИИ человека?</h1>
+        <p>Ответьте на вопросы о своей работе, чтобы оценить влияние ИИ на ваши задачи и получить три меры поддержки.</p>
+        <a class="button banner-action" href="#assessment">Перейти к опроснику <span aria-hidden="true">↓</span></a>
+      </div>
     </section>
 
-    <div class="assessment-grid">
-      <aside class="panel profile-rail" aria-labelledby="profiles-title">
-        <div class="rail-heading">
-          <h2 id="profiles-title">Профили</h2>
-          <button type="button" class="add-profile" id="new-profile" aria-label="Создать свой профиль" title="Создать свой профиль" disabled>+</button>
-        </div>
-        <div class="field profile-search">
-          <label for="profile-search">Поиск по профессии или задаче</label>
-          <input type="search" id="profile-search" placeholder="Например, тексты" autocomplete="off" disabled>
-        </div>
-        <p class="rail-hint search-empty" id="search-empty" role="status" hidden>Подходящих профилей нет.</p>
-        <div class="rail-scroll" id="profile-list" aria-busy="true">
-          <div class="rail-group">
-            <h3>Демопрофили</h3>
-            <div class="preset-list" id="presets"></div>
-          </div>
-          <div class="rail-group">
-            <h3>Мои профили</h3>
-            <div class="preset-list" id="saved-profiles"></div>
-            <p class="rail-hint" id="empty-profiles">Нажмите «+», чтобы добавить свой.</p>
-          </div>
-        </div>
-      </aside>
+    <div class="container">
 
-      <section class="panel profile-panel" aria-labelledby="profile-title">
-        <div class="panel-heading">
-          <h2 id="profile-title">Профиль профессии</h2>
-          <p id="profile-intro">Выберите профиль в списке или создайте свой.</p>
-        </div>
-        <form id="profile-form" novalidate>
-          <div class="field profile-name-field" id="custom-profile" hidden>
-            <label for="profile-name">Название профиля</label>
-            <input id="profile-name" maxlength="80" placeholder="Например, инженер" autocomplete="off">
+      <div class="assessment-grid" id="assessment">
+        <aside class="panel profile-rail" aria-labelledby="profiles-title">
+          <div class="rail-heading">
+            <h2 id="profiles-title">Профили</h2>
+            <button type="button" class="add-profile" id="new-profile" aria-label="Создать свой профиль" title="Создать свой профиль" disabled><span aria-hidden="true">+</span> Новый</button>
           </div>
-          <fieldset>
-            <legend>Основные характеристики</legend>
-            <div class="field-grid" id="quick-fields"></div>
-          </fieldset>
-          <details class="advanced" id="advanced">
-            <summary><span>Все 50 характеристик</span><span class="chevron" aria-hidden="true"></span></summary>
-            <div class="advanced-body">
-              <p>Пустые поля модель заполняет при обработке данных.</p>
-              <div id="profile-groups"></div>
+          <div class="field profile-search">
+            <label for="profile-search">Поиск по профессии или задаче</label>
+            <input type="search" id="profile-search" placeholder="Например, тексты" autocomplete="off" disabled>
+          </div>
+          <p class="rail-hint search-empty" id="search-empty" role="status" hidden>Подходящих профилей нет.</p>
+          <div class="rail-scroll" id="profile-list" aria-busy="true">
+            <div class="rail-group">
+              <div class="preset-list" id="presets"></div>
             </div>
-          </details>
-          <div class="form-actions">
-            <button type="submit" class="button primary" id="assess" disabled>Оценить профиль <span aria-hidden="true">→</span></button>
-            <button type="button" class="button save-profile" id="save-profile" hidden>Сохранить профиль</button>
-            <button type="button" class="button reset" id="reset-profile" disabled>Сбросить изменения</button>
+            <div class="rail-group">
+              <h3>Мои профили</h3>
+              <div class="preset-list" id="saved-profiles"></div>
+              <p class="rail-hint" id="empty-profiles">Нажмите «+», чтобы добавить свой.</p>
+            </div>
           </div>
-          <p class="error" id="profile-error" role="alert" hidden></p>
-          <p class="save-message" id="profile-message" role="status" hidden></p>
-        </form>
+        </aside>
+
+        <section class="panel profile-panel" aria-labelledby="profile-title">
+          <div class="panel-heading">
+            <h2 id="profile-title">Профиль профессии</h2>
+            <p id="profile-intro">Выберите профиль в списке или создайте свой.</p>
+          </div>
+          <form id="profile-form" novalidate>
+            <div class="field profile-name-field" id="custom-profile" hidden>
+              <label for="profile-name">Название профиля</label>
+              <input id="profile-name" maxlength="80" placeholder="Например, инженер" autocomplete="off">
+            </div>
+            <fieldset>
+              <legend>Основные характеристики</legend>
+              <div class="field-grid" id="quick-fields"></div>
+            </fieldset>
+            <details class="advanced" id="advanced">
+              <summary><span>Все 50 характеристик</span><span class="chevron" aria-hidden="true"></span></summary>
+              <div class="advanced-body">
+                <p>Пустые поля модель заполняет при обработке данных.</p>
+                <div id="profile-groups"></div>
+              </div>
+            </details>
+            <div class="form-actions">
+              <button type="submit" class="button primary" id="assess" disabled>Оценить профиль <span aria-hidden="true">→</span></button>
+              <button type="button" class="button save-profile" id="save-profile" hidden>Сохранить профиль</button>
+              <button type="button" class="button reset delete-profile" id="delete-profile" hidden>Удалить профиль</button>
+              <button type="button" class="button reset" id="reset-profile" disabled>Сбросить изменения</button>
+            </div>
+            <p class="error" id="profile-error" role="alert" hidden></p>
+            <p class="save-message" id="profile-message" role="status" hidden></p>
+          </form>
+        </section>
+
+        <section class="panel result-panel" aria-labelledby="result-title">
+          <div class="result-top">
+            <h2 id="result-title">Итог для: <span id="result-profile">загрузка профиля…</span></h2>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge" id="gauge" role="meter" aria-label="Вероятность класса 1" aria-valuemin="0" aria-valuemax="100">
+              <div class="gauge-center">
+                <strong id="result-score">—</strong>
+                <span>Задач может<br>взять на себя ИИ</span>
+              </div>
+            </div>
+          </div>
+          <div class="result-detail" aria-live="polite" aria-atomic="true">
+            <h3 id="result-heading">Получаем прогноз</h3>
+            <p id="result-description"></p>
+            <div class="result-classification" id="result-classification" hidden>
+              <span class="class-label">Класс <strong class="class-badge" id="result-class"></strong></span>
+              <span class="class-meaning" id="class-meaning"></span>
+            </div>
+          </div>
+          <a class="result-link" href="#training">Посмотреть меры поддержки <span aria-hidden="true">↘</span></a>
+        </section>
+      </div>
+
+      <section class="section" id="comparison" aria-labelledby="comparison-title">
+        <div class="section-heading">
+          <h2 id="comparison-title">Сравнение профилей</h2>
+        </div>
+        <div class="panel comparison-panel">
+          <form id="comparison-form">
+            <div class="comparison-profiles" id="comparison-profiles"></div>
+            <button type="button" class="button save-profile" id="add-comparison-profile" disabled><span aria-hidden="true">+</span> Добавить</button>
+            <button type="submit" class="button primary" id="compare" disabled>Сравнить профили <span aria-hidden="true">→</span></button>
+            <p class="error" id="comparison-error" role="alert" hidden></p>
+          </form>
+          <div class="comparison-result" id="comparison-result" aria-live="polite"></div>
+        </div>
       </section>
 
-      <section class="panel result-panel" aria-labelledby="result-title">
-        <div class="result-top">
+      <section class="section" id="training" aria-labelledby="training-title">
+        <div class="section-heading">
+          <h2 id="training-title">Три меры поддержки сотрудников</h2>
+        </div>
+        <div class="support-panel">
+          <img class="support-photo" src="/assets/training.webp?v=mentoring" alt="Коллега показывает сотруднице, как работать с программой" loading="lazy">
+          <ol class="support-list" role="list">
+            <li>
+              <h3>Научить проверять результаты ИИ</h3>
+              <p id="training-practice">На занятии сотрудник выполняет знакомую задачу с ИИ и проверяет результат по чек-листу: точность, полнота и соответствие рабочим требованиям.</p>
+            </li>
+            <li>
+              <h3>Оплатить обучение смежному навыку</h3>
+              <p>Сотрудник и руководитель выбирают навык под будущие задачи, например проверку качества данных или общение с клиентами. Компания оплачивает курс и выделяет рабочее время на занятия.</p>
+            </li>
+            <li>
+              <h3>Дать попробовать смежную роль</h3>
+              <p>Если часть привычных задач сокращается, сотрудник временно подключается к проекту соседней команды с наставником. После пробного периода обе стороны решают, подходит ли переход.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section class-guide" aria-labelledby="classes-title">
+        <h2 id="classes-title">Что означают классы</h2>
+        <dl class="panel class-guide-list">
           <div>
-            <h2 id="result-title">Результат модели</h2>
-            <p id="result-profile">Загрузка профиля…</p>
+            <dt>Класс 0</dt>
+            <dd>ИИ может заметно ускорить менее половины рабочих задач.</dd>
           </div>
-          <span class="class-badge" id="result-class" hidden></span>
-        </div>
-        <div class="gauge-wrap">
-          <div class="gauge" id="gauge" role="meter" aria-label="Вероятность класса 1" aria-valuemin="0" aria-valuemax="100">
-            <div class="gauge-center">
-              <strong id="result-score">—</strong>
-              <span>Вероятность<br>класса 1</span>
-            </div>
+          <div>
+            <dt>Класс 1</dt>
+            <dd>ИИ может заметно ускорить как минимум половину рабочих задач.</dd>
           </div>
-        </div>
-        <div class="result-detail" aria-live="polite" aria-atomic="true">
-          <h3 id="result-heading">Получаем прогноз</h3>
-          <p id="result-description"></p>
-          <p class="threshold" id="result-threshold"></p>
-        </div>
-        <a class="result-link" href="#training">Посмотреть меры поддержки <span aria-hidden="true">↘</span></a>
+        </dl>
       </section>
     </div>
-
-    <section class="section" id="comparison" aria-labelledby="comparison-title">
-      <div class="section-heading">
-        <h2 id="comparison-title">Сравните два профиля</h2>
-        <p>Сравните демопрофили, сохранённые профили или текущий вариант с вашими правками.</p>
-      </div>
-      <div class="panel comparison-panel">
-        <form id="comparison-form">
-          <label for="left-profile">Первый профиль</label>
-          <select id="left-profile" required disabled></select>
-          <label for="right-profile">Второй профиль</label>
-          <select id="right-profile" required disabled></select>
-          <button type="submit" class="button primary" id="compare" disabled>Сравнить профили <span aria-hidden="true">→</span></button>
-          <p class="error" id="comparison-error" role="alert" hidden></p>
-        </form>
-        <div class="comparison-result" id="comparison-result" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <section class="section" id="training" aria-labelledby="training-title">
-      <div class="section-heading">
-        <h2 id="training-title">Три меры поддержки сотрудников</h2>
-        <p>Используйте оценку профессии, чтобы обсудить с командой добровольное обучение.</p>
-        <p id="training-summary">Оцените профиль, чтобы получить сценарий для первого занятия.</p>
-      </div>
-      <div class="training-grid">
-        <article class="panel training-card"><h3>Практикум</h3><p id="training-practice">Выберите рабочую задачу и обсудите, как проверить результат с ИИ.</p></article>
-        <article class="panel training-card"><h3>Наставник</h3><p>Договоритесь с наставником, который поможет выбрать инструмент и проверить первые результаты.</p></article>
-        <article class="panel training-card"><h3>Время на обучение</h3><p>Выделите рабочее время на обучение и обсудите с командой, какой смежный навык стоит развить.</p></article>
-      </div>
-    </section>
-
-    <section class="section model-details" id="model" aria-labelledby="model-title">
-      <h2 id="model-title">Как читать оценку</h2>
-      <p>Класс 1 соответствует оценке, что языковые модели могут существенно ускорить выполнение как минимум половины рабочих задач с учётом их весов. Оценка относится к профилю профессии и помогает обсуждать обучение сотрудников. Демопрофили составлены для учебного примера.</p>
-      <p>Используется сохранённый гауссовский процесс с ядром Matérn. Характеристики профессий взяты из O*NET, метки — из исследования <i>GPTs are GPTs</i>. Организаторы адаптировали данные для соревнования.</p>
-      <a href="https://www.kaggle.com/competitions/will-ai-replace-humans" target="_blank" rel="noopener">Условия и данные на Kaggle <span aria-hidden="true">↗</span></a>
-    </section>
   </main>
-  <footer class="container footer">Учебный проект СГТУ · We didn’t test</footer>
   <noscript><p class="container">Для расчёта и сравнения профилей включите JavaScript.</p></noscript>
 </body>
 </html>

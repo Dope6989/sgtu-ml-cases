@@ -4,8 +4,9 @@ const compareForm = byId("comparison-form");
 const assessButton = byId("assess");
 const resetButton = byId("reset-profile");
 const compareButton = byId("compare");
-const leftSelect = byId("left-profile");
-const rightSelect = byId("right-profile");
+const addComparisonButton = byId("add-comparison-profile");
+const comparisonProfiles = byId("comparison-profiles");
+const comparisonSelects = () => [...compareForm.querySelectorAll("select")];
 const compareResult = byId("comparison-result");
 const profileError = byId("profile-error");
 const compareError = byId("comparison-error");
@@ -14,11 +15,11 @@ const profileNameInput = byId("profile-name");
 const profileSearch = byId("profile-search");
 const newProfileButton = byId("new-profile");
 const saveProfileButton = byId("save-profile");
+const deleteProfileButton = byId("delete-profile");
 const inputs = new Map();
 const profileButtons = new Map();
 const STORAGE_KEY = "sgtu-ai-occupation-profiles";
 const percent = new Intl.NumberFormat("ru-RU", { style: "percent", maximumFractionDigits: 1 });
-const points = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
 
 let formData;
 let currentPreset;
@@ -127,19 +128,15 @@ function clearComparison() {
 }
 
 function selectProfile(profile) {
-  const previous = currentPreset;
   currentPreset = profile;
   changed = false;
-  const alternative = previous?.id ? previous : formData.presets.find((candidate) => candidate.id !== profile.id);
-  if (profile.id && alternative.id !== profile.id) {
-    if (leftSelect.value === "current" && rightSelect.value === profile.id) rightSelect.value = alternative.id;
-    if (rightSelect.value === "current" && leftSelect.value === profile.id) leftSelect.value = alternative.id;
-  }
   for (const [id, button] of profileButtons) button.setAttribute("aria-pressed", id === profile.id);
   for (const [key, input] of inputs) input.value = profile.values[key] ?? "";
   const custom = Boolean(profile.custom);
   byId("custom-profile").hidden = !custom;
   saveProfileButton.hidden = !custom;
+  deleteProfileButton.hidden = !custom || !profile.id;
+  saveProfileButton.textContent = profile.id ? "Сохранить изменения" : "Сохранить новый профиль";
   profileNameInput.value = custom ? profile.name : "";
   byId("profile-intro").textContent = profile.id
     ? "Уточните характеристики работы и запустите оценку."
@@ -156,12 +153,12 @@ function selectProfile(profile) {
   byId("result-heading").textContent = "Оцените свой профиль";
   byId("result-description").textContent = "Заполните хотя бы одну характеристику и нажмите «Оценить профиль».";
   byId("result-score").textContent = "—";
-  byId("result-class").hidden = true;
-  byId("result-threshold").textContent = "";
-  byId("gauge").style.setProperty("--score", "0%");
-  byId("gauge").removeAttribute("aria-valuenow");
-  byId("training-summary").textContent = "Оцените профиль, чтобы получить сценарий для первого занятия.";
-  byId("training-practice").textContent = "Выберите рабочую задачу и обсудите, как проверить результат с ИИ.";
+  byId("result-classification").hidden = true;
+  const gauge = byId("gauge");
+  gauge.style.setProperty("--score", "0%");
+  gauge.style.removeProperty("--fill");
+  gauge.removeAttribute("aria-valuenow");
+  byId("training-practice").textContent = "На занятии сотрудник выполняет знакомую задачу с ИИ и проверяет результат по чек-листу: точность, полнота и соответствие рабочим требованиям.";
   profileNameInput.focus();
 }
 
@@ -182,21 +179,67 @@ function restoreProfiles() {
   }
 }
 
+function fillComparisonOptions(select) {
+  const previous = select.value;
+  select.replaceChildren(...[...formData.presets, ...savedProfiles].map(
+    (profile) => new Option(profile.name, profile.id)
+  ));
+  if ([...select.options].some((option) => option.value === previous)) select.value = previous;
+  select.disabled = false;
+}
+
 function refreshComparisonOptions() {
-  const groups = [["Демопрофили", formData.presets], ["Мои профили", savedProfiles]];
-  for (const select of [leftSelect, rightSelect]) {
-    const previous = select.value;
-    select.replaceChildren(new Option("Текущий профиль", "current"));
-    for (const [label, profiles] of groups) {
-      if (!profiles.length) continue;
-      const group = document.createElement("optgroup");
-      group.label = label;
-      group.append(...profiles.map((profile) => new Option(profile.name, profile.id)));
-      select.append(group);
-    }
-    if ([...select.options].some((option) => option.value === previous)) select.value = previous;
-    select.disabled = false;
-  }
+  const selects = comparisonSelects();
+  const previous = selects.map((select) => select.value);
+  const available = new Set([...formData.presets, ...savedProfiles].map((profile) => profile.id));
+  const used = new Set(previous.filter((id) => available.has(id)));
+  selects.forEach((select, index) => {
+    fillComparisonOptions(select);
+    if (!previous[index] || available.has(previous[index])) return;
+    const replacement = [...select.options].find((option) => !used.has(option.value));
+    if (replacement) select.value = replacement.value;
+    used.add(select.value);
+  });
+}
+
+function updateComparisonRows() {
+  const rows = [...comparisonProfiles.children];
+  rows.forEach((row, index) => {
+    const number = index + 1;
+    row.querySelector("label span").textContent = `Профиль ${number}`;
+    const remove = row.querySelector("button");
+    remove.hidden = rows.length <= 2;
+    remove.setAttribute("aria-label", `Убрать профиль ${number} из сравнения`);
+  });
+}
+
+function addComparisonProfile() {
+  const used = new Set(comparisonSelects().map((select) => select.value));
+  const row = document.createElement("div");
+  row.className = "comparison-row";
+  const label = document.createElement("label");
+  const caption = document.createElement("span");
+  const select = document.createElement("select");
+  select.required = true;
+  fillComparisonOptions(select);
+  const next = [...select.options].find((option) => !used.has(option.value));
+  if (next) select.value = next.value;
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "button reset";
+  remove.textContent = "Убрать";
+  remove.addEventListener("click", () => {
+    if (comparisonProfiles.children.length <= 2) return;
+    row.remove();
+    updateComparisonRows();
+    clearComparison();
+    addComparisonButton.focus();
+  });
+  label.append(caption, select);
+  row.append(label, remove);
+  comparisonProfiles.append(row);
+  updateComparisonRows();
+  return select;
 }
 
 async function saveProfile() {
@@ -223,6 +266,28 @@ async function saveProfile() {
   } catch (error) {
     showError(profileError, error instanceof DOMException ? "Браузер не смог сохранить профиль." : error.message);
   }
+}
+
+function deleteProfile() {
+  const profile = currentPreset;
+  if (!profile.custom || !profile.id) return;
+  if (!window.confirm(`Удалить профиль «${profile.name}» из этого браузера?`)) return;
+
+  const remaining = savedProfiles.filter((item) => item.id !== profile.id);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
+  } catch {
+    showError(profileError, "Браузер не смог удалить профиль.");
+    return;
+  }
+
+  savedProfiles = remaining;
+  refreshComparisonOptions();
+  clearComparison();
+  renderProfiles();
+  selectProfile(formData.presets[0]);
+  showError(profileMessage, `Профиль «${profile.name}» удалён.`);
+  profileButtons.get(formData.presets[0].id)?.focus();
 }
 
 function readProfile() {
@@ -261,23 +326,24 @@ function renderAssessment(result, name) {
   const high = result.job_at_risk === 1;
   const gauge = byId("gauge");
   gauge.style.setProperty("--score", `${result.probability * 100}%`);
+  const hue = 195 * (1 - result.probability);
+  gauge.style.setProperty("--fill", `hsl(${hue} 85% 65%)`);
   gauge.setAttribute("aria-valuenow", (result.probability * 100).toFixed(1));
   byId("result-score").textContent = percent.format(result.probability);
   byId("result-profile").textContent = name;
   const badge = byId("result-class");
-  badge.textContent = `Класс ${result.job_at_risk}`;
-  badge.hidden = false;
-  byId("result-heading").textContent = high ? "Высокий потенциал ускорения" : "Ограниченный потенциал ускорения";
+  badge.textContent = result.job_at_risk;
+  byId("class-meaning").textContent = high
+    ? "ИИ может ускорить ≥ 50% задач"
+    : "ИИ может ускорить < 50% задач";
+  byId("result-classification").hidden = false;
+  byId("result-heading").textContent = high ? "ИИ может помочь как минимум с половиной задач" : "ИИ может помочь с частью задач";
   byId("result-description").textContent = high
     ? "По оценке модели, ИИ может существенно ускорить выполнение как минимум половины рабочих задач с учётом их весов."
     : "По оценке модели, существенное ускорение возможно для меньшей части рабочих задач с учётом их весов.";
-  byId("result-threshold").textContent = `Порог класса 1 · ${percent.format(result.threshold)}`;
-  byId("training-summary").textContent = high
-    ? "Для этого профиля можно начать с добровольного пилота на одной типовой задаче."
-    : "Для этого профиля начните с отдельной вспомогательной задачи, которую команда сама выберет для пробы.";
   byId("training-practice").textContent = high
-    ? "Выберите повторяющуюся задачу, попробуйте выполнить её с ИИ и сравните время и качество результата."
-    : "Проведите короткое занятие на вспомогательной задаче, например на подготовке чек-листа или инструкции.";
+    ? "Возьмите повторяющуюся задачу из профиля. Сотрудник выполняет её с ИИ, сверяет результат с рабочими требованиями и фиксирует ошибки, которые нужно научиться замечать."
+    : "Возьмите вспомогательную задачу, например подготовку чек-листа. Сотрудник сравнивает предложенный ИИ вариант с рабочей инструкцией и отмечает, что нужно исправить.";
 }
 
 async function assess() {
@@ -304,7 +370,6 @@ async function assess() {
 }
 
 function comparisonProfile(id) {
-  if (id === "current") return { name: profileName(), values: readProfile() };
   return [...formData.presets, ...savedProfiles].find((profile) => profile.id === id);
 }
 
@@ -334,14 +399,12 @@ async function runComparison() {
   const controller = new AbortController();
   comparisonRequest = controller;
   try {
-    const left = comparisonProfile(leftSelect.value);
-    const right = comparisonProfile(rightSelect.value);
+    const profiles = comparisonSelects().map((select) => comparisonProfile(select.value));
     compareButton.disabled = true;
-    const [first, second] = await post("/compare", { left: left.values, right: right.values }, controller.signal);
-    const delta = document.createElement("p");
-    delta.className = "comparison-delta";
-    delta.textContent = `Разница оценок класса 1 · ${points.format(Math.abs(first.probability - second.probability) * 100)} п. п.`;
-    compareResult.replaceChildren(comparisonEntry(left, first), comparisonEntry(right, second), delta);
+    const results = profiles.length === 2
+      ? await post("/compare", { left: profiles[0].values, right: profiles[1].values }, controller.signal)
+      : await Promise.all(profiles.map((profile) => post("/predict", profile.values, controller.signal)));
+    compareResult.replaceChildren(...profiles.map((profile, index) => comparisonEntry(profile, results[index])));
   } catch (error) {
     if (error.name !== "AbortError") showError(compareError, error.message);
   } finally {
@@ -358,12 +421,10 @@ async function start() {
   profileSearch.disabled = false;
   profileSearch.addEventListener("input", filterProfiles);
   renderFields();
-  refreshComparisonOptions();
-  for (const select of [leftSelect, rightSelect]) {
-    select.addEventListener("change", clearComparison);
-  }
-  rightSelect.value = formData.presets[1].id;
+  addComparisonProfile();
+  addComparisonProfile();
   newProfileButton.disabled = false;
+  addComparisonButton.disabled = false;
   await selectProfile(formData.presets[0]);
 }
 
@@ -373,18 +434,27 @@ profileForm.addEventListener("input", () => {
   assessButton.disabled = false;
   resetButton.disabled = false;
   byId("result-profile").textContent = "Профиль изменён · пересчитайте оценку";
-  if ([leftSelect.value, rightSelect.value].includes("current")) clearComparison();
   showError(profileError);
   showError(profileMessage);
 });
 
 profileForm.addEventListener("submit", (event) => { event.preventDefault(); assess(); });
+addComparisonButton.addEventListener("click", () => {
+  const select = addComparisonProfile();
+  clearComparison();
+  select.focus();
+});
+compareForm.addEventListener("change", clearComparison);
 compareForm.addEventListener("submit", (event) => { event.preventDefault(); runComparison(); });
 resetButton.addEventListener("click", () => selectProfile(currentPreset));
-newProfileButton.addEventListener("click", () => selectProfile({ id: null, name: "", values: {}, custom: true }));
+newProfileButton.addEventListener("click", () => {
+  selectProfile({ id: null, name: "", values: {}, custom: true });
+  profileNameInput.scrollIntoView({ block: "nearest" });
+});
 saveProfileButton.addEventListener("click", saveProfile);
+deleteProfileButton.addEventListener("click", deleteProfile);
 
-document.querySelectorAll("nav a").forEach((link) => {
+document.querySelectorAll('nav a[href^="#"]').forEach((link) => {
   link.addEventListener("click", () => {
     document.querySelector("nav [aria-current]")?.removeAttribute("aria-current");
     link.setAttribute("aria-current", "location");

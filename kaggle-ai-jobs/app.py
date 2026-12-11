@@ -2,6 +2,7 @@
 
 from contextlib import asynccontextmanager
 from math import isfinite
+from os import getenv
 from pathlib import Path
 
 import joblib
@@ -16,7 +17,8 @@ from profiles import FIELDS, build_form
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
-TITLE = "ИИ и профессии"
+TITLE = "Заменит ли ИИ человека?"
+DEFAULT_MODEL_PATH = Path("experiments/new-methods/model.joblib")
 
 
 class Comparison(BaseModel):
@@ -34,7 +36,8 @@ class Prediction(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app):
-    bundle = joblib.load(ROOT / "experiments" / "new-methods" / "model.joblib")
+    model_path = ROOT / Path(getenv("AI_JOBS_MODEL_PATH") or DEFAULT_MODEL_PATH)
+    bundle = joblib.load(model_path)
     if tuple(bundle["features"]) != FIELDS:
         raise RuntimeError("Схема модели не совпадает с формой профессии.")
     app.state.bundle = bundle
@@ -49,6 +52,11 @@ app.mount("/assets", StaticFiles(directory=SITE / "assets"), name="assets")
 @app.get("/", include_in_schema=False)
 def home():
     return FileResponse(SITE / "index.html")
+
+
+@app.get("/model", include_in_schema=False)
+def model_page():
+    return FileResponse(SITE / "model.html")
 
 
 @app.get("/form", include_in_schema=False)

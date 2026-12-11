@@ -2,7 +2,7 @@
 
 ## Сайты
 
-- **ИИ и профессии** — [открыть сайт](https://sgtu-ml-professions.onrender.com/) · [код интерфейса](kaggle-ai-jobs/site/).
+- **Заменит ли ИИ человека?** — [открыть сайт](https://sgtu-ml-professions.onrender.com/) · [код интерфейса](kaggle-ai-jobs/site/).
 - **Сравнение игровых релизов** — [открыть сайт](https://sgtu-ml-game-releases.onrender.com/) · [код интерфейса](kaggle-games/site/).
 - **Велопрокат** — [открыть сайт](https://sgtu-ml-bike-rentals.onrender.com/) · [код интерфейса](kaggle-bikes/site/).
 - **Поддержка студентов** — [открыть сайт](https://sgtu-ml-student-support.onrender.com/) · [код интерфейса](sgtu-dropout/site/).

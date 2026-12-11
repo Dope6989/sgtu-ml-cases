@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef4f9">
+  <title>О модели · Заменит ли ИИ человека?</title>
+  <link rel="stylesheet" href="/assets/top-design.css">
+  <link rel="stylesheet" href="/assets/site.css?v=design8">
+</head>
+<body class="jobs-page">
+  <main>
+    <header class="intro photo-banner model-hero">
+      <nav class="container banner-nav" aria-label="Разделы сайта">
+        <a href="/#assessment">Оценка</a>
+        <a href="/#comparison">Сравнение</a>
+        <a href="/model" aria-current="page">О модели</a>
+      </nav>
+      <div class="container intro-content">
+        <h1>Гауссовский процесс с ядром Matérn</h1>
+        <p>Модель оценивает, сможет ли ИИ заметно ускорить выполнение хотя бы половины рабочих задач профессии с учётом их весов.</p>
+      </div>
+    </header>
+
+    <div class="container model-content">
+      <section class="section model-details" aria-labelledby="data-title">
+        <h2 id="data-title">На чём обучалась модель</h2>
+        <p>На входе 50 характеристик профессии из O*NET. Среди них работа с компьютером, программирование, объяснение информации и обслуживание оборудования. Метки классов основаны на исследовании <i>GPTs are GPTs</i> и адаптированы для соревнования Kaggle.</p>
+        <p>Ядро Matérn помогает модели учитывать сходство между профилями профессий. Сайт использует вариант с локальным масштабом, зафиксированный в метриках эксперимента.</p>
+      </section>
+      <section class="section model-details" aria-labelledby="quality-title">
+        <h2 id="quality-title">Качество модели</h2>
+        <p>Macro-F1 даёт одинаковый вес качеству предсказаний для обоих классов.</p>
+        <dl class="model-scores">
+          <div class="panel"><dt>Публичный лидерборд Kaggle</dt><dd>0,88577</dd></div>
+          <div class="panel"><dt>Отложенная выборка из 140 профилей</dt><dd>0,93568</dd></div>
+        </dl>
+        <div class="model-sources">
+          <a href="https://github.com/Dope6989/sgtu-ml-cases/blob/main/kaggle-ai-jobs/experiments/new-methods/ai-jobs-gaussian-process.ipynb">Ноутбук обучения</a>
+          <a href="https://github.com/Dope6989/sgtu-ml-cases/blob/main/kaggle-ai-jobs/experiments/new-methods/metrics.json">Метрики эксперимента</a>
+          <a href="https://www.kaggle.com/competitions/will-ai-replace-humans">Условия и данные на Kaggle</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
