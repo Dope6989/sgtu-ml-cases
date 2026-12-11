@@ -50,6 +50,9 @@ button:disabled, select:disabled { opacity: .58; cursor: default; }
 .rail-heading { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .rail-heading h2 { font-size: 1rem; }
 .add-profile { color: white; background: var(--accent); border: 0; border-radius: 8px; width: 31px; height: 31px; font-size: 1.24rem; line-height: 1; }
+.profile-search { margin-block: 10px 12px; }
+.profile-search input { width: 100%; }
+.search-empty { margin-bottom: 10px; }
 .add-profile:not(:disabled):hover { background: var(--accent-dark); }
 .rail-scroll { display: grid; gap: 12px; max-height: 360px; overflow-y: auto; margin: 11px -4px 0; padding: 2px 4px; }
 .rail-group { min-width: 0; }

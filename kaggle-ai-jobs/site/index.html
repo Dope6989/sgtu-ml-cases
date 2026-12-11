@@ -33,6 +33,11 @@
           <h2 id="profiles-title">Профили</h2>
           <button type="button" class="add-profile" id="new-profile" aria-label="Создать свой профиль" title="Создать свой профиль" disabled>+</button>
         </div>
+        <div class="field profile-search">
+          <label for="profile-search">Поиск по профессии или задаче</label>
+          <input type="search" id="profile-search" placeholder="Например, тексты" autocomplete="off" disabled>
+        </div>
+        <p class="rail-hint search-empty" id="search-empty" role="status" hidden>Подходящих профилей нет.</p>
         <div class="rail-scroll" id="profile-list" aria-busy="true">
           <div class="rail-group">
             <h3>Демопрофили</h3>
