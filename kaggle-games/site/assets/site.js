@@ -5,6 +5,8 @@ const status = byId("status");
 const errorMessage = byId("form-error");
 const compareButton = byId("compare");
 const copyButton = byId("copy");
+const experimentField = byId("experiment-field");
+const experimentError = byId("experiment-error");
 const scoreFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
 const inputFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 4 });
 const STORAGE_KEY = "sgtu-release-games";
@@ -13,6 +15,7 @@ let catalog;
 let sides;
 let activeRequest;
 let savedGames = [];
+let experimentInput;
 
 function showError(message = "") {
   errorMessage.textContent = message;
@@ -173,6 +176,36 @@ function displayValue(name, value) {
   return catalog.fields[name].option_labels?.[value] ?? (typeof value === "number" ? inputFormat.format(value) : value);
 }
 
+function renderExperimentField() {
+  const key = experimentField.value;
+  const fields = new Map();
+  const field = createField(key, fields);
+  field.querySelector("span").textContent = "Новое значение";
+  experimentInput = fields.get(key);
+  experimentInput.value = sides[0].fields.get(key).value;
+  byId("experiment-value").replaceChildren(field);
+  experimentError.hidden = true;
+}
+
+function runExperiment(event) {
+  event.preventDefault();
+  experimentError.hidden = true;
+  try {
+    const key = experimentField.value;
+    const draft = readScenario(sides[0]);
+    const raw = experimentInput.value;
+    const value = raw === "" ? null : catalog.fields[key].kind === "number" ? Number(raw) : raw;
+    if (value === draft.values[key]) throw new Error("Укажите значение, которое отличается от сценария A.");
+    const values = { ...draft.values, [key]: value };
+    if (Object.values(values).every((item) => item === null)) throw new Error("Заполните хотя бы один параметр.");
+    fillScenario(sides[1], { name: `${draft.name.slice(0, 68)} · вариант`, values });
+    compare();
+  } catch (error) {
+    experimentError.textContent = error.message;
+    experimentError.hidden = false;
+  }
+}
+
 function renderChanges(left, right) {
   const changed = Object.keys(catalog.fields).filter((name) => left.values[name] !== right.values[name]);
   const container = byId("change-list");
@@ -200,6 +233,12 @@ function renderChanges(left, right) {
     container.replaceChildren(table);
   }
   byId("changes").hidden = false;
+  const summary = byId("single-change");
+  const [field] = changed;
+  summary.hidden = changed.length !== 1;
+  if (changed.length === 1) {
+    summary.textContent = `${catalog.fields[field].label} · ${displayValue(field, left.values[field])} → ${displayValue(field, right.values[field])}`;
+  }
 }
 
 function renderScores(profiles, predictions) {
@@ -282,6 +321,13 @@ async function start() {
   savedGames = restoreGames();
   sides = [createScenario("A"), createScenario("B")];
   sides.forEach((side, index) => fillScenario(side, catalog.presets[index]));
+  experimentField.append(...Object.entries(catalog.fields).map(([name, field]) => new Option(field.label, name)));
+  experimentField.value = catalog.core[1];
+  renderExperimentField();
+  experimentField.addEventListener("change", renderExperimentField);
+  byId("experiment").addEventListener("toggle", () => { if (byId("experiment").open) renderExperimentField(); });
+  byId("experiment-form").addEventListener("submit", runExperiment);
+  byId("experiment").hidden = false;
   byId("scenario-grid").removeAttribute("aria-busy");
   copyButton.disabled = false;
   await compare();

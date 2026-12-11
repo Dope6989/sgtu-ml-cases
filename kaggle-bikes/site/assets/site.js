@@ -1,6 +1,8 @@
 const byId = (id) => document.getElementById(id);
 const selectorA = byId("day-a");
 const selectorB = byId("day-b");
+const dayType = byId("day-type");
+const weatherFilter = byId("day-weather");
 const compare = byId("compare");
 const hourInput = byId("hour");
 const chart = byId("chart");
@@ -14,9 +16,23 @@ const cache = new Map();
 let forecasts = [];
 let activeRequest;
 let plot;
+let calendar = [];
 
 const time = (hour) => `${String(hour).padStart(2, "0")}:00`;
 const dayName = (day) => `День ${day.day} · ${day.weekday.toLowerCase()}`;
+
+function filterDays(preferred = selectorA.value) {
+  const matching = calendar.filter((day) => {
+    const rest = day.holiday || ["Суббота", "Воскресенье"].includes(day.weekday);
+    const wet = day.rain_mm > 0;
+    return (dayType.value === "any" || rest === (dayType.value === "rest"))
+      && (weatherFilter.value === "any" || wet === (weatherFilter.value === "wet"));
+  });
+  selectorA.replaceChildren(...matching.map((day) => new Option(dayName(day), day.day)));
+  selectorA.disabled = matching.length === 0;
+  if (matching.some((day) => String(day.day) === String(preferred))) selectorA.value = preferred;
+  byId("day-count").textContent = `Найдено дней · ${matching.length}`;
+}
 
 function hourAt(x) {
   const hour = Math.round(23 * (x - plot.left) / (plot.right - plot.left));
@@ -191,11 +207,15 @@ function renderTable() {
 
 async function update() {
   activeRequest?.abort();
+  byId("second-day").hidden = !compare.checked;
+  if (!selectorA.value) {
+    resetChart("Для этих условий дней нет. Измените фильтры.");
+    return;
+  }
   const controller = new AbortController();
   activeRequest = controller;
   const selected = [selectorA.value];
   if (compare.checked && selectorB.value !== selectorA.value) selected.push(selectorB.value);
-  byId("second-day").hidden = !compare.checked;
   byId("status").textContent = "Загружаем прогноз…";
   try {
     const results = await Promise.all(selected.map((day) => getForecast(day, controller.signal)));
@@ -210,22 +230,31 @@ async function update() {
     renderTable();
   } catch (error) {
     if (error.name === "AbortError") return;
-    forecasts = [];
-    byId("summaries").replaceChildren();
-    byId("chart-content").hidden = true;
-    byId("data-panel").hidden = true;
-    byId("status").textContent = "Прогноз не загрузился. Смените день или обновите страницу.";
+    resetChart("Прогноз не загрузился. Смените день или обновите страницу.");
   }
+}
+
+function resetChart(message) {
+  forecasts = [];
+  hideHover();
+  byId("summaries").replaceChildren();
+  byId("chart-content").hidden = true;
+  byId("data-panel").hidden = true;
+  byId("status").textContent = message;
 }
 
 async function start() {
   const catalog = await get("/days");
-  for (const selector of [selectorA, selectorB]) {
-    selector.append(...catalog.days.map((day) => new Option(dayName(day), day.day)));
+  calendar = catalog.days;
+  selectorB.append(...calendar.map((day) => new Option(dayName(day), day.day)));
+  for (const selector of [selectorB, dayType, weatherFilter]) {
     selector.disabled = false;
-    selector.addEventListener("change", update);
   }
-  selectorA.value = catalog.examples[0].day;
+  for (const filter of [dayType, weatherFilter]) {
+    filter.addEventListener("change", () => { filterDays(); update(); });
+  }
+  for (const selector of [selectorA, selectorB]) selector.addEventListener("change", update);
+  filterDays(catalog.examples[0].day);
   selectorB.value = catalog.examples[1].day;
   compare.disabled = false;
   compare.addEventListener("change", update);
@@ -234,7 +263,8 @@ async function start() {
     button.type = "button";
     button.textContent = example.label;
     button.addEventListener("click", () => {
-      selectorA.value = example.day;
+      dayType.value = weatherFilter.value = "any";
+      filterDays(example.day);
       update();
     });
     byId("examples").append(button);

@@ -38,6 +38,8 @@ nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; 
 .controls h2, .chart-header h2, .recommendations h2, .method h2 { font-size: 1.18rem; letter-spacing: -.025em; }
 .controls label { font-size: .85rem; font-weight: 650; display: block; margin-top: 12px; }
 .controls select { width: 100%; background: white; color: inherit; border: 1px solid #bac8b8; border-radius: 8px; min-height: 40px; margin-top: 5px; padding: 6px 8px; font-size: .87rem; }
+.day-filters { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.day-count { margin-top: 5px; color: var(--muted); font-size: .77rem; }
 .controls .toggle { display: flex; align-items: center; gap: 7px; }
 .toggle input, input[type="range"] { accent-color: var(--green); }
 .toggle input { width: 16px; height: 16px; margin: 0; }

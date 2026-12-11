@@ -45,6 +45,7 @@
       </div>
       <div class="verdict" id="verdict" hidden>
         <strong id="leader"></strong><span id="difference"></span>
+        <p id="single-change" class="single-change" hidden></p>
       </div>
     </section>
 
@@ -62,6 +63,17 @@
       <p class="error" id="form-error" role="alert" hidden></p>
       <div class="scenario-grid" id="scenario-grid" aria-busy="true"></div>
     </form>
+
+    <details class="change-panel" id="experiment" hidden>
+      <summary>Проверить изменение одного параметра</summary>
+      <p class="experiment-note">Возьмите сценарий A за основу. Новый вариант займёт место сценария B.</p>
+      <form class="experiment-form" id="experiment-form">
+        <label class="field"><span>Параметр</span><select id="experiment-field"></select></label>
+        <div id="experiment-value"></div>
+        <button class="button primary" type="submit">Создать B и сравнить</button>
+        <p class="error" id="experiment-error" role="alert" hidden></p>
+      </form>
+    </details>
 
     <details class="change-panel" id="changes" hidden>
       <summary>Различия в параметрах <span id="change-count"></span></summary>

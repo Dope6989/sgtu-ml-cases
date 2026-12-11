@@ -93,6 +93,11 @@ const riskMeter = byId("risk-meter");
 const riskThreshold = byId("risk-threshold");
 const riskMessage = byId("risk-message");
 const retry = byId("retry");
+const planForm = byId("support-plan");
+const planStatus = byId("plan-status");
+const planDate = byId("plan-date");
+const planMessage = byId("plan-message");
+const planStorageKey = "sgtu-demo-support-plans";
 const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 
 let activeProfile = "support";
@@ -101,6 +106,39 @@ let pendingPrediction;
 let formReady = false;
 let formUnavailable = false;
 const chosenRoutes = {};
+const routeBadges = new Map(routeButtons.map((button) => {
+  const badge = document.createElement("small");
+  badge.className = "route-status";
+  button.querySelector(".route-copy").append(badge);
+  return [button.dataset.route, badge];
+}));
+let plans = readPlans();
+
+function readPlans() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(planStorageKey) ?? "{}");
+    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function showPlanMessage(message = "") {
+  planMessage.textContent = message;
+  planMessage.hidden = !message;
+}
+
+function planKey(route) {
+  return `${activeProfile}/${route}`;
+}
+
+function renderPlanBadges() {
+  for (const [route, badge] of routeBadges) {
+    const status = plans[planKey(route)]?.status;
+    badge.textContent = [...planStatus.options].find((option) => option.value === status)?.textContent ?? "";
+    badge.hidden = !badge.textContent;
+  }
+}
 
 function showFormMessage(message, error = false) {
   formMessage.textContent = message;
@@ -137,12 +175,19 @@ function renderRoute() {
     button.setAttribute("aria-pressed", String(button.dataset.route === selected));
   }
   byId("conversation").hidden = !selected;
+  planForm.hidden = !selected;
+  showPlanMessage();
+  renderPlanBadges();
   if (!selected) return;
 
   const { title, prompt, next } = conversations[selected];
   byId("conversation-title").textContent = title;
   byId("conversation-prompt").textContent = prompt;
   byId("conversation-next").textContent = next;
+  const plan = plans[planKey(selected)];
+  planStatus.value = plan?.status ?? "planned";
+  if (!planStatus.value) planStatus.value = "planned";
+  planDate.value = plan?.date ?? "";
 }
 
 function applyFormValues(values) {
@@ -300,6 +345,21 @@ for (const button of routeButtons) {
 }
 
 byId("form-link").addEventListener("click", () => { byId("parameters").open = true; });
+planForm.addEventListener("input", () => showPlanMessage());
+planForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const route = chosenRoutes[activeProfile];
+  if (!route) return;
+  const updated = { ...plans, [planKey(route)]: { status: planStatus.value, date: planDate.value } };
+  try {
+    localStorage.setItem(planStorageKey, JSON.stringify(updated));
+    plans = updated;
+    renderPlanBadges();
+    showPlanMessage("План сохранён в этом браузере.");
+  } catch {
+    showPlanMessage("Браузер не смог сохранить план.");
+  }
+});
 document.querySelector('nav a[href="#about"]').addEventListener("click", () => { byId("about").open = true; });
 reset.addEventListener("click", () => {
   openProfile(activeProfile);

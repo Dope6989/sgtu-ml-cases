@@ -11,6 +11,7 @@ const profileError = byId("profile-error");
 const compareError = byId("comparison-error");
 const profileMessage = byId("profile-message");
 const profileNameInput = byId("profile-name");
+const profileSearch = byId("profile-search");
 const newProfileButton = byId("new-profile");
 const saveProfileButton = byId("save-profile");
 const inputs = new Map();
@@ -85,6 +86,20 @@ function renderProfiles() {
   }
   byId("empty-profiles").hidden = savedProfiles.length > 0;
   byId("profile-list").removeAttribute("aria-busy");
+  filterProfiles();
+}
+
+function filterProfiles() {
+  const normalize = (value) => value.toLocaleLowerCase("ru-RU").replaceAll("ё", "е");
+  const words = normalize(profileSearch.value).trim().split(/\s+/).filter(Boolean);
+  let matches = 0;
+  for (const profile of [...formData.presets, ...savedProfiles]) {
+    const text = normalize(`${profile.name} ${profile.summary ?? ""}`);
+    const visible = words.every((word) => text.includes(word));
+    profileButtons.get(profile.id).hidden = !visible;
+    matches += Number(visible);
+  }
+  byId("search-empty").hidden = matches > 0;
 }
 
 function renderFields() {
@@ -340,6 +355,8 @@ async function start() {
   formData = await response.json();
   savedProfiles = restoreProfiles();
   renderProfiles();
+  profileSearch.disabled = false;
+  profileSearch.addEventListener("input", filterProfiles);
   renderFields();
   refreshComparisonOptions();
   for (const select of [leftSelect, rightSelect]) {
