@@ -125,6 +125,22 @@
         <div><h3 id="conversation-title"></h3><p id="conversation-prompt"></p></div>
         <div><h3>Следующий шаг</h3><p id="conversation-next"></p></div>
       </div>
+      <form class="panel support-plan" id="support-plan" aria-labelledby="plan-title" hidden>
+        <h3 id="plan-title">План по демопрофилю</h3>
+        <p>Отметьте этап и дату следующего контакта для выбранного маршрута. План хранится в этом браузере.</p>
+        <div class="support-plan-fields">
+          <label for="plan-status">Этап
+            <select id="plan-status">
+              <option value="planned">Запланировано</option>
+              <option value="completed">Консультация проведена</option>
+              <option value="follow-up">Нужна повторная встреча</option>
+            </select>
+          </label>
+          <label for="plan-date">Дата контакта <input type="date" id="plan-date"></label>
+          <button type="submit" class="primary-button">Сохранить этап</button>
+        </div>
+        <p id="plan-message" role="status" hidden></p>
+      </form>
     </section>
 
     <details class="parameters panel" id="parameters">
