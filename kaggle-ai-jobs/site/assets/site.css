@@ -43,18 +43,28 @@ button:disabled, select:disabled { opacity: .58; cursor: default; }
 .intro { padding: clamp(36px, 5vw, 64px) 0 34px; display: flex; align-items: end; gap: 42px; }
 .intro h1 { font-size: clamp(2.65rem, 5.55vw, 5rem); letter-spacing: -.065em; line-height: .99; font-weight: 770; }
 .intro p { max-width: 350px; margin-bottom: 5px; line-height: 1.55; color: var(--muted); font-size: 1.03rem; }
-.assessment-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+.assessment-grid { display: grid; grid-template-columns: minmax(150px, .57fr) minmax(0, 1.32fr) minmax(0, 1fr); align-items: start; gap: 14px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .profile-panel { padding: 26px; }
+.profile-rail { padding: 13px; }
+.rail-heading { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.rail-heading h2 { font-size: 1rem; }
+.add-profile { color: white; background: var(--accent); border: 0; border-radius: 8px; width: 31px; height: 31px; font-size: 1.24rem; line-height: 1; }
+.add-profile:not(:disabled):hover { background: var(--accent-dark); }
+.rail-scroll { display: grid; gap: 12px; max-height: 360px; overflow-y: auto; margin: 11px -4px 0; padding: 2px 4px; }
+.rail-group { min-width: 0; }
+.rail-group h3 { margin: 0 0 6px; color: var(--muted); font-size: .79rem; }
+.preset-list { display: grid; gap: 5px; }
+.rail-hint { color: var(--muted); font-size: .77rem; line-height: 1.45; }
+.profile-name-field { margin-bottom: 15px; }
 .panel-heading { margin-bottom: 24px; }
 .panel-heading h2, .result-top h2 { font-size: 1.35rem; letter-spacing: -.035em; }
 .panel-heading p { margin-top: 6px; font-size: .93rem; line-height: 1.5; color: var(--muted); }
 fieldset { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 9px; font-size: .9rem; font-weight: 720; }
-.preset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .preset {
-  min-width: 0; border: 1px solid var(--line); border-radius: 13px;
-  padding: 11px; color: var(--ink); text-align: left; background: #fafaff;
+  width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 9px;
+  padding: 8px 9px; color: var(--ink); text-align: left; background: #fafaff;
 }
 .preset:hover, .preset[aria-pressed="true"] { border-color: #8877de; background: var(--accent-soft); }
 .preset[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #8877de; }
@@ -85,9 +95,12 @@ summary { cursor: pointer; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 0; border-radius: 10px; min-height: 43px; padding: 8px 13px; font-size: .9rem; font-weight: 720; }
 .primary { background: var(--accent); color: white; }
 .primary:not(:disabled):hover { background: var(--accent-dark); }
+.save-profile { color: var(--accent-dark); background: var(--accent-soft); }
+.save-profile:hover { background: #e4dffc; }
 .reset { background: transparent; color: var(--muted); }
 .reset:not(:disabled):hover { background: var(--accent-soft); color: var(--accent-dark); }
 .error { margin-top: 8px; color: #9c2239; line-height: 1.5; font-size: .88rem; }
+.save-message { margin-top: 8px; color: var(--accent-dark); font-size: .85rem; }
 
 .result-panel {
   color: white; border-color: #29274a; padding: 26px; overflow: hidden;
@@ -147,6 +160,15 @@ summary { cursor: pointer; }
   .intro p { max-width: 245px; }
 }
 
+@media (max-width: 830px) {
+  .assessment-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .profile-rail { grid-column: 1 / -1; }
+  .rail-scroll { display: flex; overflow: auto; }
+  .preset-list { display: flex; }
+  .preset { width: auto; min-width: 105px; }
+  .rail-group { flex: 0 0 auto; }
+}
+
 @media (max-width: 720px) {
   .topbar-inner { min-height: 0; padding-block: 12px 4px; flex-wrap: wrap; gap: 7px 16px; }
   .topbar nav { order: 2; flex: 1 0 100%; margin: 0; gap: 20px; overflow: auto; }
@@ -165,9 +187,6 @@ summary { cursor: pointer; }
 @media (max-width: 415px) {
   .container { width: calc(100% - 24px); }
   .profile-panel, .result-panel { padding: 15px; }
-  .preset-grid { grid-template-columns: 1fr; }
-  .preset { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .preset span { margin-top: 0; text-align: right; }
   .field-group .field-grid { grid-template-columns: 1fr; }
   .topbar nav { gap: 16px; }
 }

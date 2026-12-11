@@ -28,16 +28,34 @@
     </section>
 
     <div class="assessment-grid">
+      <aside class="panel profile-rail" aria-labelledby="profiles-title">
+        <div class="rail-heading">
+          <h2 id="profiles-title">Профили</h2>
+          <button type="button" class="add-profile" id="new-profile" aria-label="Создать свой профиль" title="Создать свой профиль" disabled>+</button>
+        </div>
+        <div class="rail-scroll" id="profile-list" aria-busy="true">
+          <div class="rail-group">
+            <h3>Демопрофили</h3>
+            <div class="preset-list" id="presets"></div>
+          </div>
+          <div class="rail-group">
+            <h3>Мои профили</h3>
+            <div class="preset-list" id="saved-profiles"></div>
+            <p class="rail-hint" id="empty-profiles">Нажмите «+», чтобы добавить свой.</p>
+          </div>
+        </div>
+      </aside>
+
       <section class="panel profile-panel" aria-labelledby="profile-title">
         <div class="panel-heading">
           <h2 id="profile-title">Профиль профессии</h2>
-          <p>Начните с демопрофиля и уточните характеристики работы.</p>
+          <p id="profile-intro">Выберите профиль в списке или создайте свой.</p>
         </div>
         <form id="profile-form" novalidate>
-          <fieldset>
-            <legend>Демопрофили</legend>
-            <div class="preset-grid" id="presets" aria-busy="true"></div>
-          </fieldset>
+          <div class="field profile-name-field" id="custom-profile" hidden>
+            <label for="profile-name">Название профиля</label>
+            <input id="profile-name" maxlength="80" placeholder="Например, инженер" autocomplete="off">
+          </div>
           <fieldset>
             <legend>Основные характеристики</legend>
             <div class="field-grid" id="quick-fields"></div>
@@ -51,9 +69,11 @@
           </details>
           <div class="form-actions">
             <button type="submit" class="button primary" id="assess" disabled>Оценить профиль <span aria-hidden="true">→</span></button>
+            <button type="button" class="button save-profile" id="save-profile" hidden>Сохранить профиль</button>
             <button type="button" class="button reset" id="reset-profile" disabled>Сбросить изменения</button>
           </div>
           <p class="error" id="profile-error" role="alert" hidden></p>
+          <p class="save-message" id="profile-message" role="status" hidden></p>
         </form>
       </section>
 
@@ -85,7 +105,7 @@
     <section class="section" id="comparison" aria-labelledby="comparison-title">
       <div class="section-heading">
         <h2 id="comparison-title">Сравните два профиля</h2>
-        <p>Сопоставьте демопрофили или добавьте текущий вариант с вашими правками.</p>
+        <p>Сравните демопрофили, сохранённые профили или текущий вариант с вашими правками.</p>
       </div>
       <div class="panel comparison-panel">
         <form id="comparison-form">
@@ -103,12 +123,13 @@
     <section class="section" id="training" aria-labelledby="training-title">
       <div class="section-heading">
         <h2 id="training-title">План поддержки команды</h2>
-        <p id="training-summary">Выберите профиль, чтобы получить ориентир для обучения.</p>
+        <p>Это рекомендации для добровольного обучения. Выберите пробную задачу, договоритесь о наставнике и выделите рабочее время на практику.</p>
+        <p id="training-summary">Оцените профиль, чтобы получить сценарий для первого занятия.</p>
       </div>
       <div class="training-grid">
-        <article class="panel training-card"><h3>Практикум</h3><p id="training-practice"></p></article>
-        <article class="panel training-card"><h3>Наставник</h3><p id="training-mentor"></p></article>
-        <article class="panel training-card"><h3>Время на обучение</h3><p id="training-time"></p></article>
+        <article class="panel training-card"><h3>Практикум</h3><p id="training-practice">Выберите рабочую задачу и обсудите, как проверить результат с ИИ.</p></article>
+        <article class="panel training-card"><h3>Наставник</h3><p>Договоритесь с наставником, который поможет выбрать инструмент и проверить первые результаты.</p></article>
+        <article class="panel training-card"><h3>Время на обучение</h3><p>Выделите рабочее время на обучение и обсудите с командой, какой смежный навык стоит развить.</p></article>
       </div>
     </section>
 
