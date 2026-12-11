@@ -8,6 +8,7 @@ import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from threadpoolctl import threadpool_limits
 
@@ -63,6 +64,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Риск прекращения обучения", version="1.0", lifespan=lifespan)
+app.mount("/assets", StaticFiles(directory=ROOT / "site" / "assets"), name="assets")
 
 
 @app.get("/", include_in_schema=False)

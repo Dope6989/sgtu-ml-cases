@@ -3,197 +3,156 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Риск прекращения обучения</title>
-  <style>
-    :root {
-      color-scheme: light;
-      font: 16px/1.5 system-ui, sans-serif;
-      color: #17273a;
-      background: #edf2f5;
-      --accent: #145659;
-      --line: #c4d2d7;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    main { max-width: 930px; margin: auto; padding: 3rem 1.2rem; }
-    h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 .7rem; }
-    header p { margin: 0 0 1.6rem; color: #43576a; }
-    .panel { background: white; border: 1px solid var(--line); border-radius: 16px; padding: clamp(1rem, 4vw, 2rem); }
-    fieldset { border: 0; padding: 0; margin: 0 0 1.45rem; min-width: 0; }
-    legend { font-weight: 700; font-size: 1.12rem; margin-bottom: .65rem; }
-    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .75rem 1rem; }
-    label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; }
-    input, select, button { font: inherit; }
-    input, select { width: 100%; color: inherit; background: #fbfcfd; border: 1px solid var(--line); border-radius: 7px; padding: .5rem .65rem; }
-    input:focus, select:focus, button:focus-visible { outline: 2px solid #197c7d; outline-offset: 2px; }
-    .actions { display: flex; align-items: flex-end; gap: .8rem; flex-wrap: wrap; }
-    .examples { margin-bottom: 1.5rem; }
-    button { border: 1px solid var(--accent); border-radius: 8px; color: white; background: var(--accent); padding: .6rem 1rem; cursor: pointer; font-weight: 650; }
-    button:disabled { opacity: .6; cursor: wait; }
-    output { display: block; margin-top: 1rem; padding: .8rem 1rem; border-inline-start: 4px solid var(--accent); background: #eaf5f3; }
-    output[data-error="true"] { border-color: #9e312b; background: #fcefed; color: #79251e; }
-    output:empty { display: none; }
-    @media (max-width: 520px) { main { padding-top: 1.6rem; } }
-  </style>
+  <meta name="theme-color" content="#f2f5fa">
+  <title>Поддержка студентов</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Риск прекращения обучения</h1>
-      <p>Учебная демонстрация на синтетических данных за первый семестр.</p>
-    </header>
-    <section class="panel" aria-label="Анкета студента">
-      <form id="profile">
-        <div class="actions examples">
-          <label>
-            Загрузить пример
-            <select id="example" disabled>
-              <option value="">Выберите профиль</option>
-              <option value="regular">Обычный профиль</option>
-              <option value="support">Профиль с учебными трудностями</option>
-            </select>
-          </label>
-        </div>
-        <div id="form-fields"></div>
-        <button id="submit" disabled>Оценить риск</button>
-      </form>
-      <output id="result" form="profile" aria-live="polite"></output>
+  <a class="skip-link" href="#profiles">К демопрофилям</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span><strong>СГТУ</strong><small>Кабинет куратора</small></span>
+      </a>
+      <nav aria-label="Разделы сайта">
+        <a href="#profiles">Демопрофили</a>
+        <a href="#routes">Маршруты поддержки</a>
+        <a href="#about">О модели</a>
+      </nav>
+      <span class="demo-label"><i aria-hidden="true"></i> Учебная демонстрация</span>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <section class="hero" aria-labelledby="page-title">
+      <img class="hero-image" src="/assets/campus.webp" alt="" width="1440" height="960" fetchpriority="high">
+      <div class="hero-content">
+        <p class="eyebrow"><span aria-hidden="true"></span> Кейс СГТУ · Первый семестр</p>
+        <h1 id="page-title">Поддержка<br>студентов</h1>
+        <p class="hero-description">Университетская служба поддержки хочет вовремя замечать трудности студентов. Оценка риска поможет предложить помощь тем, кто может прекратить обучение.</p>
+      </div>
     </section>
+
+    <section class="dashboard" id="profiles" aria-label="Демопрофили и оценка риска">
+      <aside class="panel profile-list" aria-labelledby="profiles-title">
+        <h2 id="profiles-title">Демопрофили</h2>
+        <p class="muted list-description">Синтетические анкеты</p>
+        <div class="profile-buttons" role="group" aria-label="Выбрать демопрофиль">
+          <button type="button" class="profile-button" data-profile="support" aria-pressed="true" disabled>
+            <span class="avatar avatar-blue" aria-hidden="true">МС</span>
+            <span class="profile-button-copy"><strong>Мария Соколова</strong><small>Трудности в семестре</small></span>
+            <span class="profile-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="profile-button" data-profile="regular" aria-pressed="false" disabled>
+            <span class="avatar avatar-teal" aria-hidden="true">АВ</span>
+            <span class="profile-button-copy"><strong>Анна Волкова</strong><small>Стабильный семестр</small></span>
+            <span class="profile-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </aside>
+
+      <section class="panel profile-panel" aria-labelledby="student-name">
+        <div class="profile-heading">
+          <div class="student">
+            <span class="avatar avatar-blue student-avatar" id="student-avatar" aria-hidden="true">МС</span>
+            <div>
+              <h2 id="student-name">Мария Соколова</h2>
+              <p class="muted" id="student-program">Компьютерные науки · 1-й семестр</p>
+            </div>
+          </div>
+          <a class="text-link profile-form-link" id="form-link" href="#parameters">Все данные <span aria-hidden="true">↗</span></a>
+        </div>
+        <dl class="metrics">
+          <div class="metric">
+            <dt>Посещаемость</dt>
+            <dd><span id="attendance">—</span><span class="metric-track" aria-hidden="true"><span id="attendance-bar"></span></span></dd>
+          </div>
+          <div class="metric">
+            <dt>Средний балл</dt>
+            <dd><span id="gpa">—</span><span class="metric-track" aria-hidden="true"><span id="gpa-bar"></span></span></dd>
+          </div>
+          <div class="metric">
+            <dt>Сданные кредиты</dt>
+            <dd><span id="credits">—</span><span class="metric-track" aria-hidden="true"><span id="credits-bar"></span></span></dd>
+          </div>
+        </dl>
+        <dl class="context" aria-label="Обстоятельства студента">
+          <div><dt>Просрочка оплаты</dt><dd id="debt">—</dd></div>
+          <div><dt>Индекс стресса</dt><dd id="stress">—</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel risk-panel" id="risk-panel" aria-labelledby="risk-title">
+        <h2 id="risk-title">Оценка риска</h2>
+        <p class="muted risk-caption">Риск прекращения обучения</p>
+        <div class="risk-result" id="risk-result" aria-live="polite" aria-atomic="true" aria-busy="true">
+          <div class="risk-value"><strong id="risk-score">—</strong><span class="risk-status" id="risk-status" hidden></span></div>
+          <div class="risk-track" id="risk-meter" role="meter" aria-label="Оценка риска в процентах" aria-valuemin="0" aria-valuemax="100" hidden>
+            <span id="risk-bar"></span><i id="risk-marker" aria-hidden="true"></i>
+          </div>
+          <p class="threshold muted" id="risk-threshold" hidden></p>
+          <p class="risk-message" id="risk-message">Загружаем оценку…</p>
+        </div>
+        <button type="button" class="text-link retry" id="retry" hidden>Повторить расчёт <span aria-hidden="true">↻</span></button>
+      </section>
+    </section>
+
+    <section class="routes" id="routes" aria-labelledby="routes-title">
+      <div class="section-heading">
+        <h2 id="routes-title">Маршруты поддержки</h2>
+        <p>Выберите тему для первой беседы. Все маршруты доступны для обоих профилей.</p>
+      </div>
+      <div class="route-grid" role="group" aria-label="Выбрать тему для разговора">
+        <button type="button" class="route-card" data-route="study" aria-pressed="false" aria-controls="conversation">
+          <span class="route-icon icon-study" aria-hidden="true"><i></i></span>
+          <span class="route-copy"><strong>Учебная консультация</strong><small>Разобрать задолженности и договориться о плане пересдач.</small></span>
+          <span class="route-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button type="button" class="route-card" data-route="payment" aria-pressed="false" aria-controls="conversation">
+          <span class="route-icon icon-payment" aria-hidden="true"><i>₽</i></span>
+          <span class="route-copy"><strong>Помощь с оплатой</strong><small>Обсудить рассрочку, стипендии и материальную помощь.</small></span>
+          <span class="route-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button type="button" class="route-card" data-route="wellbeing" aria-pressed="false" aria-controls="conversation">
+          <span class="route-icon icon-wellbeing" aria-hidden="true"><i></i></span>
+          <span class="route-copy"><strong>Служба поддержки студентов</strong><small>Предложить конфиденциальную консультацию и помощь с обращением.</small></span>
+          <span class="route-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+      <div class="conversation" id="conversation" aria-live="polite" hidden>
+        <div><h3 id="conversation-title"></h3><p id="conversation-prompt"></p></div>
+        <div><h3>Следующий шаг</h3><p id="conversation-next"></p></div>
+      </div>
+    </section>
+
+    <details class="parameters panel" id="parameters">
+      <summary>Все данные анкеты <span class="chevron" aria-hidden="true"></span></summary>
+      <form id="profile-form">
+        <p class="muted">Измените значения синтетического профиля, чтобы проверить, как меняется оценка.</p>
+        <div id="form-fields"></div>
+        <div class="form-actions">
+          <button class="primary-button" type="submit" id="calculate" disabled>Обновить оценку</button>
+          <button class="text-link" type="button" id="reset" disabled>Вернуть исходные данные</button>
+        </div>
+        <p class="form-message" id="form-message" role="status" hidden></p>
+      </form>
+    </details>
+
+    <details class="about" id="about">
+      <summary>Как читать оценку <span class="chevron" aria-hidden="true"></span></summary>
+      <p>Модель кейса sgtu-dropout использует логистическую регрессию. Она оценивает риск прекращения обучения по 19 признакам из синтетических данных конкурса и сопоставляет оценку с порогом. Куратор и студент вместе выбирают, нужна ли помощь и какой формат им подходит.</p>
+      <a class="text-link" href="https://www.kaggle.com/competitions/sgtu-student-dropout-2026/" target="_blank" rel="noopener">Условия кейса на Kaggle <span aria-hidden="true">↗</span></a>
+    </details>
   </main>
-  <script>
-    const groups = [
-      ["Первый семестр", {
-        sem1_gpa: "GPA первого семестра",
-        sem1_credits_passed_pct: "Сданные кредиты, %",
-        attendance_pct: "Посещаемость, %",
-        study_hours_week: "Самостоятельная учёба, ч/нед.",
-        lms_logins_week: "Входы в систему обучения, раз/нед.",
-        ai_tool_hours_week: "Использование ИИ для учёбы, ч/нед."
-      }],
-      ["Поступление", {
-        program: "Учебная программа",
-        age_at_enrollment: "Возраст при поступлении",
-        gender: "Пол",
-        high_school_gpa: "Школьный GPA",
-        admission_score: "Вступительный балл",
-        international: "Иностранный студент",
-        first_generation: "Первый в семье, кто учится в вузе"
-      }],
-      ["Условия обучения", {
-        stress_index: "Индекс стресса",
-        commute_km: "Расстояние до вуза, км",
-        part_time_job_hours: "Оплачиваемая работа, ч/нед.",
-        financial_aid_usd_k: "Финансовая помощь, тыс. USD",
-        scholarship: "Стипендия",
-        tuition_debt: "Просрочка оплаты"
-      }]
-    ];
-    const binary = new Set(["international", "first_generation", "scholarship", "tuition_debt"]);
-    const regular = {
-      program: "Computer Science", age_at_enrollment: 19, gender: "Female",
-      high_school_gpa: 3.2, admission_score: 78, international: 0, first_generation: 0,
-      scholarship: 1, sem1_gpa: 3.3, sem1_credits_passed_pct: 92, attendance_pct: 92,
-      study_hours_week: 14, lms_logins_week: 8, ai_tool_hours_week: 1.5,
-      stress_index: 4, commute_km: 8, part_time_job_hours: 5, financial_aid_usd_k: 5, tuition_debt: 0
-    };
-    const examples = {
-      regular,
-      support: { ...regular, scholarship: 0, sem1_gpa: 1.25, sem1_credits_passed_pct: 48,
-        attendance_pct: 57, study_hours_week: 3, stress_index: 8, part_time_job_hours: 24,
-        tuition_debt: 1 }
-    };
-    const form = document.querySelector("#profile");
-    const exampleSelect = document.querySelector("#example");
-    const result = document.querySelector("#result");
-    const button = document.querySelector("#submit");
-    const labels = Object.assign({}, ...groups.map(([, fields]) => fields));
-    const show = (message, error = false) => {
-      result.textContent = message;
-      result.dataset.error = String(error);
-    };
 
-    async function setup() {
-      const response = await fetch("/form-options");
-      if (!response.ok) throw new Error();
-      const { fields, categories } = await response.json();
-      for (const [title, definitions] of groups) {
-        const group = document.createElement("fieldset");
-        const legend = document.createElement("legend");
-        legend.textContent = title;
-        const grid = document.createElement("div");
-        grid.className = "fields";
-        for (const [name, text] of Object.entries(definitions)) {
-          const label = document.createElement("label");
-          label.textContent = text;
-          let field;
-          if (categories[name] || binary.has(name)) {
-            field = document.createElement("select");
-            field.add(new Option("Выберите значение", ""));
-            const options = binary.has(name)
-              ? [["Нет", "0"], ["Да", "1"]]
-              : categories[name].map(value => [value, value]);
-            for (const [display, value] of options) field.add(new Option(display, value));
-          } else {
-            const schema = fields[name];
-            field = document.createElement("input");
-            field.type = "number";
-            field.step = schema.type === "integer" ? "1" : "any";
-            if (schema.minimum !== undefined) field.min = schema.minimum;
-            if (schema.maximum !== undefined) field.max = schema.maximum;
-          }
-          field.name = name;
-          field.required = true;
-          label.append(field);
-          grid.append(label);
-        }
-        group.append(legend, grid);
-        document.querySelector("#form-fields").append(group);
-      }
-      exampleSelect.disabled = false;
-      button.disabled = false;
-    }
-
-    exampleSelect.addEventListener("change", event => {
-      const profile = examples[event.target.value];
-      if (!profile) return;
-      for (const [name, value] of Object.entries(profile)) form.elements[name].value = value;
-      show("");
-    });
-
-    form.addEventListener("submit", async event => {
-      event.preventDefault();
-      const profile = {};
-      for (const [name, value] of new FormData(form)) {
-        profile[name] = ["program", "gender"].includes(name) ? value : Number(value);
-      }
-      button.disabled = true;
-      show("Вычисляю оценку…");
-      try {
-        const response = await fetch("/predict", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(profile)
-        });
-        const prediction = await response.json();
-        if (response.status === 422) {
-          const errors = prediction.detail.map(error => labels[error.loc.at(-1)]).filter(Boolean);
-          show(errors.length ? "Проверьте поля «" + errors.join("», «") + "»." : "Проверьте анкету.", true);
-        } else if (response.ok) {
-          const description = prediction.dropout ? "Повышенный риск" : "Низкий риск";
-          const format = number => number.toLocaleString("ru-RU", { maximumFractionDigits: 3 });
-          show(description + " · класс " + prediction.dropout + " · оценка модели "
-            + format(prediction.score) + " · порог " + format(prediction.threshold));
-        } else {
-          show("Сервис временно недоступен. Попробуйте ещё раз.", true);
-        }
-      } catch {
-        show("Не удалось связаться с сервисом. Попробуйте ещё раз.", true);
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    setup().catch(() => show("Форма не загрузилась. Обновите страницу.", true));
-  </script>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Учебный проект СГТУ <span aria-hidden="true">·</span> We didn’t test</span>
+      <span><a href="https://commons.wikimedia.org/wiki/File:Здание_СГТУ.jpg">Фото корпуса № 1 · Irina Kashtanova</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ru">CC BY-SA 4.0</a> · Кадрировано для сайта</span>
+    </div>
+  </footer>
+  <noscript><p class="container">Для просмотра демопрофилей и расчёта риска включите JavaScript.</p></noscript>
 </body>
 </html>
