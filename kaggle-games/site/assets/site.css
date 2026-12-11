@@ -94,6 +94,10 @@ summary { cursor: pointer; }
 .change-panel { margin-top: 16px; padding: 11px 15px; background: var(--surface); border: 1px solid var(--edge); border-radius: 12px; }
 .change-panel summary { font-size: .93rem; font-weight: 700; }
 .change-panel summary span { color: var(--muted); font-size: .84rem; font-weight: 500; margin-left: 5px; }
+.single-change { flex-basis: 100%; color: var(--muted); font-size: .85rem; }
+.experiment-note { margin: 10px 0; color: var(--muted); font-size: .88rem; }
+.experiment-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: 12px; align-items: end; }
+.experiment-form .error { grid-column: 1 / -1; }
 .change-panel p { margin-top: 10px; color: var(--muted); font-size: .88rem; }
 .change-panel table { width: 100%; text-align: left; border-collapse: collapse; table-layout: fixed; margin-top: 9px; font-size: .84rem; }
 .change-panel th, .change-panel td { padding: 6px 8px 6px 0; border-top: 1px solid var(--edge); vertical-align: top; overflow-wrap: anywhere; }
