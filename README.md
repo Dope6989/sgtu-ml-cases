@@ -1,0 +1,16 @@
+# Четыре кейса машинного обучения СГТУ
+
+Команда **We didn't test**. Здесь собраны исходники, ноутбуки, сохранённые модели, прогнозы Kaggle и прототипы мини-сервисов. Результаты ниже зафиксированы 11 декабря 2026 года на публичных лидербордах.
+
+| Кейс | Лучший результат команды | Автор отправки и метод | Основные материалы |
+| --- | ---: | --- | --- |
+| Кто вылетит из вуза? | Macro-F1 0,81749 | Halo6989, нейросеть MLP | [Код и сервис](sgtu-dropout/) · [Ноутбук](sgtu-dropout/round3/sgtu-dropout-alternative-models.ipynb) · [Kaggle](https://www.kaggle.com/competitions/sgtu-student-dropout-2026/leaderboard) |
+| Станет ли игра хитом? | ROC-AUC 0,87476 | andreyforever2008, метод не указан | [Код и сервис](kaggle-games/) · [Ноутбук Halo6989](kaggle-games/game-hit-prediction.ipynb) · [Kaggle](https://www.kaggle.com/competitions/case3-game/leaderboard) |
+| Заменит ли ИИ человека? | Macro-F1 0,88577 | Halo6989, гауссовский процесс с ядром Matérn | [Код и сервис](kaggle-ai-jobs/) · [Ноутбук](kaggle-ai-jobs/experiments/new-methods/ai-jobs-gaussian-process.ipynb) · [Kaggle](https://www.kaggle.com/competitions/will-ai-replace-humans/leaderboard) |
+| Прогноз спроса на велопрокат | MAE 70,32576 | Halo6989, ансамбль двух CatBoost | [Код и сервис](kaggle-bikes/) · [Ноутбук](kaggle-bikes/leaderboard/bike-rental-weather-ensemble-comparison.ipynb) · [Kaggle](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/leaderboard) |
+
+## Сайты и материалы для защиты
+
+- В каждой папке кейса есть текущий прототип на FastAPI (`app.py`, `index.html`). Для файлов следующей версии сайта выделена папка `site/`. Подробнее о запуске и о модели прототипа написано в README соответствующего кейса.
+- В [presentation/](presentation/) можно хранить презентацию, PDF, изображения и сценарий выступления.
+- Исходные конкурсные CSV скачиваются из вкладки **Data** соответствующего конкурса и помещаются в `data/` нужного кейса. В Git хранятся код, метрики, прогнозы и документация к данным. [Повторные эксперименты](tools/)

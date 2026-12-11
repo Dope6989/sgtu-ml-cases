@@ -1,0 +1,35 @@
+{
+  "case": "games",
+  "method": "GP, широкая Matérn",
+  "config": {
+    "scale": 1.4,
+    "amplitude": 2.0,
+    "relevance": true
+  },
+  "metric": "ROC-AUC",
+  "seeds": [
+    42,
+    137
+  ],
+  "cv": {
+    "GP, слабая Matérn": [
+      0.8877625465393066,
+      0.886028528213501
+    ],
+    "GP, широкая Matérn": [
+      0.888380765914917,
+      0.8867545127868652
+    ],
+    "GP, локальная Matérn": [
+      0.8872504234313965,
+      0.8854434490203857
+    ]
+  },
+  "threshold": 0.5,
+  "holdout": 0.8957633972167969,
+  "holdout_rows": 1280,
+  "submission_rows": 1600,
+  "kaggle_previous_best": 0.87476,
+  "kaggle_public": 0.86863,
+  "kaggle_score_change": -0.00613
+}
