@@ -26,7 +26,7 @@ a { color: var(--lime); text-underline-offset: .21em; }
 .container { width: min(1120px, calc(100% - 60px)); margin-inline: auto; }
 .topbar { background: #131722; border-bottom: 1px solid var(--edge); }
 .topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 18px; min-height: 65px; }
-.topbar nav { display: flex; gap: 22px; align-items: center; }
+.topbar nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px 22px; align-items: center; }
 .topbar a { text-decoration: none; }
 .topbar nav a { color: var(--muted); font-size: .9rem; font-weight: 650; }
 .topbar nav a:hover { color: white; }
@@ -100,6 +100,11 @@ summary { cursor: pointer; }
 .change-panel th:first-child { width: 48%; }
 .change-panel th { font-weight: 650; color: #d7deee; }
 .change-panel td { color: var(--muted); }
+.recommendations { margin-top: 24px; padding: 18px; background: var(--surface); border: 1px solid var(--edge); border-radius: 16px; }
+.recommendations h2 { font-size: 1.4rem; letter-spacing: -.02em; }
+.recommendations ol { max-width: 76ch; margin: 8px 0 0; padding-inline-start: 1.35em; color: var(--muted); line-height: 1.55; }
+.recommendations li + li { margin-top: 7px; }
+.recommendations strong { color: var(--lime); }
 .method { max-width: 700px; margin-top: 32px; }
 .method h2 { font-size: 1.4rem; letter-spacing: -.02em; }
 .method p { margin-block: 7px 9px; color: var(--muted); line-height: 1.55; font-size: .92rem; }

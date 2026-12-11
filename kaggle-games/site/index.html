@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121621">
+  <meta name="api-origin" content="">
   <title>Сценарии релиза</title>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/site.js" defer></script>
@@ -14,6 +15,7 @@
       <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true"></span>Сценарии релиза</a>
       <nav aria-label="Разделы сайта">
         <a href="#scenarios">Параметры</a>
+        <a href="#recommendations">Рекомендации</a>
         <a href="#method">О модели <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -22,7 +24,7 @@
   <main class="container">
     <section class="intro" id="overview" aria-labelledby="page-title">
       <h1 id="page-title">Какой релиз<br>выглядит сильнее?</h1>
-      <p>Сравните два проекта до релиза или поменяйте один параметр, например цену, и посмотрите, как изменится оценка модели.</p>
+      <p>Сравните потенциал двух игр стать хитами или измените один параметр и посмотрите, как на него отреагирует модель.</p>
     </section>
 
     <section class="board" id="board" aria-labelledby="board-title">
@@ -67,9 +69,18 @@
       <div id="change-list"></div>
     </details>
 
+    <section class="recommendations" id="recommendations" aria-labelledby="recommendations-title">
+      <h2 id="recommendations-title">Рекомендации игровому издателю</h2>
+      <ol>
+        <li><strong>Определите порядок тестов.</strong> При ограниченном бюджете сначала покажите аудитории демо игры с более высокой оценкой. Сравните долю игроков, добавивших игру в список желаемого после теста.</li>
+        <li><strong>Проверяйте по одному изменению.</strong> Скопируйте сценарий и измените, например, цену. Если оценка заметно изменилась, проверьте гипотезу на сопоставимых группах игроков до релиза.</li>
+        <li><strong>Учитывайте затраты на выпуск.</strong> Перед увеличением бюджета на продвижение сопоставьте результаты теста с затратами и ожидаемыми продажами. При близких оценках используйте результаты теста, чтобы выбрать приоритет.</li>
+      </ol>
+    </section>
+
     <section class="method" id="method" aria-labelledby="method-title">
       <h2 id="method-title">Как читать сравнение</h2>
-      <p>Ансамбль v7 ранжирует игры по дорелизным характеристикам. Баллы показывают относительную оценку модели. Разница между сценариями отражает реакцию модели на введённые параметры.</p>
+      <p>Ансамбль v7 ранжирует игры по дорелизным характеристикам. Чем выше балл, тем выше игра в ранжировании. Шкала показывает оценку модели, а связь баллов с фактической долей хитов на рынке отдельно не проверялась.</p>
       <p>Лучший результат команды на публичной части соревнования — ROC-AUC 0,87476. Демо-игры вымышлены. Диапазоны формы соответствуют признакам, на которых обучена модель.</p>
       <a href="https://www.kaggle.com/competitions/case3-game" target="_blank" rel="noopener">Условия и данные на Kaggle <span aria-hidden="true">↗</span></a>
     </section>
