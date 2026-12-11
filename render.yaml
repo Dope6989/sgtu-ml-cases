@@ -34,3 +34,15 @@ services:
     healthCheckPath: /health
     envVars:
       - fromGroup: sgtu-ml-python
+
+  - type: web
+    name: sgtu-ml-bike-rentals
+    runtime: python
+    plan: free
+    branch: main
+    rootDir: kaggle-bikes
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -X utf8 -m uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: sgtu-ml-python

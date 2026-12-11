@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef1e8">
+  <title>Велопрокат · Почасовой спрос</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Велопрокат</a>
+      <nav aria-label="Разделы сайта"><a href="#forecast">Прогноз</a><a href="#method">О модели</a></nav>
+    </div>
+  </header>
+
+  <main class="shell" id="top">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Когда понадобятся<br>велосипеды?</h1>
+      <p>Посмотрите спрос по часам и сравните, когда пик наступает в разные дни.</p>
+    </section>
+
+    <section class="workspace" id="forecast" aria-labelledby="forecast-title">
+      <form class="controls panel" id="controls">
+        <h2>Дни наблюдения</h2>
+        <label for="day-a">Основной день</label>
+        <select id="day-a" disabled></select>
+        <label class="toggle"><input id="compare" type="checkbox" disabled> Сравнить с другим днём</label>
+        <div id="second-day" hidden>
+          <label for="day-b">День для сравнения</label>
+          <select id="day-b" disabled></select>
+        </div>
+        <fieldset>
+          <legend>Демо-примеры</legend>
+          <div id="examples" class="examples"></div>
+        </fieldset>
+        <span class="context">Дни и погода из конкурсного набора.</span>
+      </form>
+
+      <div class="main-panel">
+        <div id="summaries" class="summaries" aria-live="polite"></div>
+
+        <section class="panel chart-panel" aria-labelledby="forecast-title">
+          <div class="chart-header">
+            <h2 id="forecast-title">Спрос по часам</h2>
+            <span class="axis-caption">Аренд за час</span>
+          </div>
+          <p class="status" id="status" role="status">Загружаем прогноз…</p>
+          <div id="chart-content" hidden>
+            <div class="legend" id="legend"></div>
+            <canvas id="chart" aria-hidden="true"></canvas>
+            <div class="hour-control">
+              <label for="hour">Час <output id="hour-value" for="hour">17:00</output></label>
+              <input id="hour" type="range" min="0" max="23" step="1" value="17">
+            </div>
+            <div class="hour-readout" id="hour-readout" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <details class="panel data-panel" id="data-panel" hidden>
+          <summary>Почасовая таблица</summary>
+          <div class="table-wrap" id="hour-table"></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="method" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">Как читать прогноз</h2>
+      <p>Ансамбль двух моделей CatBoost использует расписание, погоду в соседние часы и похожие дни. В часы закрытия прогноз равен нулю. График показывает оценку числа аренд по данным конкурса.</p>
+      <a href="https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026" target="_blank" rel="noopener">Условия и данные на Kaggle <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer class="shell footer">Учебный проект СГТУ · We didn’t test</footer>
+  <template id="summary-template">
+    <article class="panel summary-card">
+      <h3></h3>
+      <dl>
+        <div><dt>Аренд за день</dt><dd class="daily"></dd></div>
+        <div><dt>Пик спроса</dt><dd class="peak"></dd></div>
+      </dl>
+      <p class="weather"></p>
+    </article>
+  </template>
+</body>
+</html>

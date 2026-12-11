@@ -1,0 +1,207 @@
+const byId = (id) => document.getElementById(id);
+const selectorA = byId("day-a");
+const selectorB = byId("day-b");
+const compare = byId("compare");
+const hourInput = byId("hour");
+const chart = byId("chart");
+const context = chart.getContext("2d");
+const colors = ["#17684d", "#365ab2"];
+const format = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
+const integer = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+const cache = new Map();
+let forecasts = [];
+let activeRequest;
+let plot;
+
+const time = (hour) => `${String(hour).padStart(2, "0")}:00`;
+const dayName = (day) => `День ${day.day} · ${day.weekday.toLowerCase()}`;
+
+async function get(path, signal) {
+  const response = await fetch(path, { signal });
+  if (!response.ok) throw new Error("Прогноз не загрузился. Повторите выбор дня.");
+  return response.json();
+}
+
+async function getForecast(day, signal) {
+  if (cache.has(day)) return cache.get(day);
+  const forecast = await get(`/forecast/${day}`, signal);
+  cache.set(day, forecast);
+  return forecast;
+}
+
+function renderSummaries() {
+  const cards = forecasts.map((day) => {
+    const card = byId("summary-template").content.firstElementChild.cloneNode(true);
+    const total = day.hours.reduce((sum, hour) => sum + hour.predicted_rentals, 0);
+    const peak = day.hours.reduce((best, hour) => hour.predicted_rentals > best.predicted_rentals ? hour : best);
+    card.querySelector("h3").textContent = dayName(day);
+    card.querySelector(".daily").textContent = integer.format(total);
+    card.querySelector(".peak").textContent = day.open_hours ? `${time(peak.hour)} · ${integer.format(peak.predicted_rentals)}` : "Закрыто";
+    const weather = `${format.format(day.temperature_c)} °C в среднем · ${format.format(day.rain_mm)} мм осадков`;
+    card.querySelector(".weather").textContent = `${weather} · ${day.open_hours} ч работы${day.holiday ? " · праздник" : ""}`;
+    return card;
+  });
+  byId("summaries").replaceChildren(...cards);
+  byId("legend").replaceChildren(...forecasts.map((day) => {
+    const label = document.createElement("span");
+    const swatch = document.createElement("i");
+    swatch.className = "swatch";
+    label.append(swatch, dayName(day));
+    return label;
+  }));
+}
+
+function drawChart() {
+  if (!forecasts.length || chart.clientWidth === 0) return;
+  const width = chart.clientWidth;
+  const height = chart.clientHeight;
+  const ratio = window.devicePixelRatio || 1;
+  chart.width = Math.round(width * ratio);
+  chart.height = Math.round(height * ratio);
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const area = { left: 44, right: width - 18, top: 12, bottom: height - 23 };
+  plot = area;
+  const maximum = Math.max(100, ...forecasts.flatMap((day) => day.hours.map((hour) => hour.predicted_rentals)));
+  const step = Math.ceil(maximum / 400) * 100;
+  const x = (hour) => area.left + (area.right - area.left) * hour / 23;
+  const y = (value) => area.bottom - (area.bottom - area.top) * value / (step * 4);
+  context.font = "11px system-ui";
+  context.fillStyle = "#4a5e54";
+  context.strokeStyle = "#d7ded1";
+  context.lineWidth = 1;
+  context.textAlign = "right";
+  for (let tick = 0; tick <= 4; tick++) {
+    const level = y(tick * step);
+    context.beginPath();
+    context.moveTo(area.left, level);
+    context.lineTo(area.right, level);
+    context.stroke();
+    context.fillText(integer.format(tick * step), area.left - 5, level + 4);
+  }
+  context.textAlign = "center";
+  for (const hour of [0, 4, 8, 12, 16, 20, 23]) context.fillText(time(hour), x(hour), height - 5);
+  const selected = Number(hourInput.value);
+  context.strokeStyle = "#7d8c85";
+  context.setLineDash([4, 4]);
+  context.beginPath();
+  context.moveTo(x(selected), area.top);
+  context.lineTo(x(selected), area.bottom);
+  context.stroke();
+  context.setLineDash([]);
+  forecasts.forEach((day, index) => {
+    context.strokeStyle = colors[index];
+    context.fillStyle = colors[index];
+    context.lineWidth = 2.5;
+    context.lineJoin = "round";
+    context.beginPath();
+    day.hours.forEach((hour, point) => {
+      const position = [x(hour.hour), y(hour.predicted_rentals)];
+      if (point === 0) context.moveTo(...position);
+      else context.lineTo(...position);
+    });
+    context.stroke();
+    context.beginPath();
+    context.arc(x(selected), y(day.hours[selected].predicted_rentals), 4, 0, 2 * Math.PI);
+    context.fill();
+  });
+}
+
+function renderHour() {
+  const selected = Number(hourInput.value);
+  byId("hour-value").textContent = time(selected);
+  hourInput.setAttribute("aria-valuetext", time(selected));
+  byId("hour-readout").replaceChildren(...forecasts.map((day) => {
+    const hour = day.hours[selected];
+    const line = document.createElement("p");
+    const result = document.createElement("strong");
+    result.textContent = `День ${day.day} · ${integer.format(hour.predicted_rentals)} аренд`;
+    line.append(result, `${hour.open ? "Прокат открыт" : "Прокат закрыт"} · ${format.format(hour.temperature_c)} °C · ${format.format(hour.rain_mm)} мм осадков`);
+    return line;
+  }));
+  drawChart();
+}
+
+function renderTable() {
+  const table = document.createElement("table");
+  const head = table.createTHead().insertRow();
+  for (const label of ["Час", ...forecasts.map((day) => `День ${day.day}, аренд`)]) {
+    const cell = document.createElement("th");
+    cell.scope = "col";
+    cell.textContent = label;
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const hour of forecasts[0].hours) {
+    const row = body.insertRow();
+    row.insertCell().textContent = time(hour.hour);
+    for (const day of forecasts) {
+      const item = day.hours[hour.hour];
+      row.insertCell().textContent = item.open ? integer.format(item.predicted_rentals) : "Закрыто";
+    }
+  }
+  byId("hour-table").replaceChildren(table);
+}
+
+async function update() {
+  activeRequest?.abort();
+  const controller = new AbortController();
+  activeRequest = controller;
+  const selected = [selectorA.value];
+  if (compare.checked && selectorB.value !== selectorA.value) selected.push(selectorB.value);
+  byId("second-day").hidden = !compare.checked;
+  byId("status").textContent = "Загружаем прогноз…";
+  try {
+    const results = await Promise.all(selected.map((day) => getForecast(day, controller.signal)));
+    if (controller.signal.aborted) return;
+    forecasts = results;
+    renderSummaries();
+    byId("chart-content").hidden = false;
+    byId("data-panel").hidden = false;
+    byId("status").textContent = compare.checked && selected.length === 1 ? "Для сравнения выберите другой день." : "";
+    renderHour();
+    renderTable();
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    forecasts = [];
+    byId("summaries").replaceChildren();
+    byId("chart-content").hidden = true;
+    byId("data-panel").hidden = true;
+    byId("status").textContent = "Прогноз не загрузился. Смените день или обновите страницу.";
+  }
+}
+
+async function start() {
+  const catalog = await get("/days");
+  for (const selector of [selectorA, selectorB]) {
+    selector.append(...catalog.days.map((day) => new Option(dayName(day), day.day)));
+    selector.disabled = false;
+    selector.addEventListener("change", update);
+  }
+  selectorA.value = catalog.examples[0].day;
+  selectorB.value = catalog.examples[1].day;
+  compare.disabled = false;
+  compare.addEventListener("change", update);
+  for (const example of catalog.examples) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = example.label;
+    button.addEventListener("click", () => {
+      selectorA.value = example.day;
+      update();
+    });
+    byId("examples").append(button);
+  }
+  await update();
+}
+
+byId("controls").addEventListener("submit", (event) => event.preventDefault());
+hourInput.addEventListener("input", renderHour);
+chart.addEventListener("click", (event) => {
+  if (!plot) return;
+  const x = event.clientX - chart.getBoundingClientRect().left;
+  const hour = Math.round(23 * (x - plot.left) / (plot.right - plot.left));
+  hourInput.value = Math.max(0, Math.min(23, hour));
+  renderHour();
+});
+new ResizeObserver(drawChart).observe(chart);
+start().catch(() => { byId("status").textContent = "Сервис пока недоступен. Обновите страницу через минуту."; });
