@@ -1,5 +1,10 @@
 # Четыре кейса машинного обучения СГТУ
 
+## Сайты
+
+- **ИИ и профессии** — [открыть сайт](https://sgtu-ml-professions.onrender.com/) · [код интерфейса](kaggle-ai-jobs/site/).
+- **Сравнение игровых релизов** — [открыть сайт](https://sgtu-ml-game-releases.onrender.com/) · [код интерфейса](kaggle-games/site/).
+
 Команда **We didn't test**. Здесь собраны исходники, ноутбуки, сохранённые модели, прогнозы Kaggle и прототипы мини-сервисов. Результаты ниже зафиксированы 11 декабря 2026 года на публичных лидербордах.
 
 | Кейс | Лучший результат команды | Автор отправки и метод | Основные материалы |
@@ -9,10 +14,8 @@
 | Заменит ли ИИ человека? | Macro-F1 0,88577 | Halo6989, гауссовский процесс с ядром Matérn | [Код и сервис](kaggle-ai-jobs/) · [Ноутбук](kaggle-ai-jobs/experiments/new-methods/ai-jobs-gaussian-process.ipynb) · [Kaggle](https://www.kaggle.com/competitions/will-ai-replace-humans/leaderboard) |
 | Прогноз спроса на велопрокат | MAE 70,32576 | Halo6989, ансамбль двух CatBoost | [Код и сервис](kaggle-bikes/) · [Ноутбук](kaggle-bikes/leaderboard/bike-rental-weather-ensemble-comparison.ipynb) · [Kaggle](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/leaderboard) |
 
-## Сайты и материалы для защиты
+## Материалы для защиты
 
-- **ИИ и профессии** — [открыть сайт](https://sgtu-ml-professions.onrender.com/) · [код интерфейса](kaggle-ai-jobs/site/).
-- **Сравнение игровых релизов** — [открыть сайт](https://sgtu-ml-game-releases.onrender.com/) · [код интерфейса](kaggle-games/site/).
 - У кейсов про вуз и велопрокат есть локальные формы. Инструкции по запуску находятся в README соответствующих кейсов.
 - В [presentation/](presentation/) можно хранить презентацию, PDF, изображения и сценарий выступления.
 - Исходные конкурсные CSV скачиваются из вкладки **Data** соответствующего конкурса и помещаются в `data/` нужного кейса. В Git хранятся код, метрики, прогнозы и документация к данным.
