@@ -3,7 +3,7 @@
 ## Сайты
 
 - **Заменит ли ИИ человека?** — [открыть сайт](https://sgtu-ml-professions.onrender.com/) · [код интерфейса](kaggle-ai-jobs/site/).
-- **Сравнение игровых релизов** — [открыть сайт](https://sgtu-ml-game-releases.onrender.com/) · [код интерфейса](kaggle-games/site/).
+- **Станет ли компьютерная игра хитом?** — [открыть сайт](https://sgtu-ml-game-releases.onrender.com/) · [код интерфейса](kaggle-games/site/).
 - **Велопрокат** — [открыть сайт](https://sgtu-ml-bike-rentals.onrender.com/) · [код интерфейса](kaggle-bikes/site/).
 - **Поддержка студентов** — [открыть сайт](https://sgtu-ml-student-support.onrender.com/) · [код интерфейса](sgtu-dropout/site/).
 
@@ -12,7 +12,7 @@
 | Кейс | Лучший результат команды | Автор отправки и метод | Основные материалы |
 | --- | ---: | --- | --- |
 | Кто вылетит из вуза? | Macro-F1 0,81749 | Halo6989, нейросеть MLP | [Код и сервис](sgtu-dropout/) · [Ноутбук](sgtu-dropout/round3/sgtu-dropout-alternative-models.ipynb) · [Kaggle](https://www.kaggle.com/competitions/sgtu-student-dropout-2026/leaderboard) |
-| Станет ли игра хитом? | ROC-AUC 0,87476 | andreyforever2008, ансамбль v7 | [Код и сервис](kaggle-games/) · [Модель v7](kaggle-games/leaderboard/model.joblib) · [Kaggle](https://www.kaggle.com/competitions/case3-game/leaderboard) |
+| Станет ли компьютерная игра хитом? | ROC-AUC 0,87476 | andreyforever2008, ансамбль v7 | [Код и сервис](kaggle-games/) · [Модель v7](kaggle-games/leaderboard/model.joblib) · [Kaggle](https://www.kaggle.com/competitions/case3-game/leaderboard) |
 | Заменит ли ИИ человека? | Macro-F1 0,88577 | Halo6989, гауссовский процесс с ядром Matérn | [Код и сервис](kaggle-ai-jobs/) · [Ноутбук](kaggle-ai-jobs/experiments/new-methods/ai-jobs-gaussian-process.ipynb) · [Kaggle](https://www.kaggle.com/competitions/will-ai-replace-humans/leaderboard) |
 | Прогноз спроса на велопрокат | MAE 70,32576 | Halo6989, ансамбль двух CatBoost | [Код и сервис](kaggle-bikes/) · [Ноутбук](kaggle-bikes/leaderboard/bike-rental-weather-ensemble-comparison.ipynb) · [Kaggle](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/leaderboard) |
 

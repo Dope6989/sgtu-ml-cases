@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101110">
+  <title>О продукте · Станет ли компьютерная игра хитом?</title>
+  <link rel="stylesheet" href="/assets/top-design.css">
+  <link rel="stylesheet" href="/assets/site.css?v=games-release1">
+</head>
+<body>
+  <main>
+    <header class="release-hero product-hero photo-banner">
+      <nav class="container banner-nav" aria-label="Разделы сайта">
+        <a href="/">← К сравнению</a>
+      </nav>
+      <div class="container release-hero-content">
+        <h1>О продукте</h1>
+        <p>Сервис сравнивает игровые релизы по дорелизным данным. В основе расчёта — ансамбль v7, собранный для соревнования Kaggle.</p>
+      </div>
+    </header>
+    <div class="container release-content product-content">
+      <section class="panel product-section" aria-labelledby="inputs-title">
+        <h2 id="inputs-title">Какие данные учитываются</h2>
+        <p>Модель использует жанр, движок, возрастной рейтинг, цену, размер команды, добавления игры в список желаемого, просмотры трейлера и другие параметры релиза.</p>
+        <p>Свой движок модель учитывает как Other. Рейтинги 0+ и 21+ при расчёте соответствуют ближайшим категориям модели, 3+ и 18+.</p>
+        <p>Если данные о списке желаемого или просмотрах отсутствуют, вспомогательные модели градиентного бустинга оценивают пропущенные значения по остальным признакам.</p>
+      </section>
+      <section class="panel product-section" aria-labelledby="ensemble-title">
+        <h2 id="ensemble-title">Как устроен ансамбль v7</h2>
+        <p>Ансамбль состоит из 25 логистических регрессий. Их обучили на пяти стратифицированных разбиениях с пятью случайными зернами. Каждая модель сохранила собственную предобработку признаков.</p>
+        <p>При прогнозе сервис усредняет оценки моделей до преобразования в итоговый балл. Сохранённый ансамбль воспроизвёл 1 600 прогнозов повторного запуска обучения. Среднее абсолютное расхождение с отправкой на Kaggle составило 0,00019.</p>
+      </section>
+      <section class="panel product-section" aria-labelledby="quality-title">
+        <h2 id="quality-title">Качество на Kaggle</h2>
+        <p class="product-score"><strong>0,87476</strong> · ROC-AUC лучшей отправки команды на публичном лидерборде.</p>
+        <p>ROC-AUC показывает, насколько хорошо модель ставит будущие хиты выше остальных игр. Чем ближе значение к 1, тем лучше ранжирование. Значение 0,5 соответствует случайному ранжированию.</p>
+      </section>
+      <section class="panel product-section" aria-labelledby="interpretation-title">
+        <h2 id="interpretation-title">Как читать баллы</h2>
+        <p>Более высокий балл означает, что модель ставит этот сценарий выше. Чтобы увидеть, как модель реагирует на отдельный параметр, выберите одну игру в обеих формах и измените этот параметр в одной из них. Калибровку баллов как вероятностей успеха на реальном рынке отдельно не проверяли.</p>
+        <div class="product-links">
+          <a href="https://github.com/Dope6989/sgtu-ml-cases/blob/main/kaggle-games/leaderboard/v7.py">Код ансамбля</a>
+          <a href="https://www.kaggle.com/competitions/case3-game">Условия и данные на Kaggle</a>
+        </div>
+      </section>
+      <section class="panel product-section product-recommendations" id="recommendations" aria-labelledby="recommendations-title">
+        <h2 id="recommendations-title">Рекомендации издателю</h2>
+        <ol>
+          <li>При ограниченном бюджете сначала покажите аудитории демо игры с более высокой оценкой. Измерьте долю игроков, добавивших её в список желаемого.</li>
+          <li>Меняйте по одному параметру, например цену. Если оценка заметно изменилась, проверьте гипотезу на сопоставимых группах игроков до релиза.</li>
+          <li>Перед увеличением бюджета на продвижение сопоставьте результаты теста с затратами и ожидаемыми продажами.</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

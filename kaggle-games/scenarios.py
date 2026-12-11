@@ -8,6 +8,8 @@ GENRES = {
     "Puzzle": "Головоломка", "RPG": "Ролевая игра", "Racing": "Гонки", "Shooter": "Шутер",
     "Simulation": "Симулятор", "Sports": "Спорт", "Strategy": "Стратегия", "Survival": "Выживание",
 }
+ENGINE_NAME_MAX_LENGTH = 80
+EXTRA_AGE_RATINGS = {0: min(AGE_RATINGS), 21: max(AGE_RATINGS)}
 ENGINES = ["Unity", "Unreal Engine", "Godot", "GameMaker", "Custom engine", "Other"]
 INTEGER = {"year", "team", "languages"}
 CORE = {
@@ -59,9 +61,10 @@ def build_form(input_columns):
         elif key == "genre":
             spec.update(kind="category", options=list(GENRES), option_labels=GENRES)
         elif key == "engine":
-            spec.update(kind="category", options=ENGINES)
+            spec.update(kind="category", options=ENGINES, custom_max_length=ENGINE_NAME_MAX_LENGTH)
         elif key == "age":
-            spec.update(options=AGE_RATINGS, option_labels={age: f"{age}+" for age in AGE_RATINGS})
+            ratings = sorted((*AGE_RATINGS, *EXTRA_AGE_RATINGS))
+            spec.update(options=ratings, option_labels={age: f"{age}+" for age in ratings})
         elif key in FLAGS:
             spec.update(options=[0, 1], option_labels={0: "Нет", 1: "Да"})
         else:

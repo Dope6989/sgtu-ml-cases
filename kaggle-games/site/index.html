@@ -3,124 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#121621">
-  <title>Сценарии релиза</title>
-  <link rel="stylesheet" href="/assets/site.css">
-  <script src="/assets/site.js" defer></script>
+  <meta name="theme-color" content="#101110">
+  <title>Станет ли компьютерная игра хитом?</title>
+  <link rel="stylesheet" href="/assets/top-design.css">
+  <link rel="stylesheet" href="/assets/site.css?v=games-release1">
+  <script src="/assets/site.js?v=games-release1" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true"></span>Сценарии релиза</a>
-      <nav aria-label="Разделы сайта">
-        <a href="#scenarios">Параметры</a>
-        <a href="#recommendations">Рекомендации</a>
-        <a href="#method">О модели <span aria-hidden="true">↗</span></a>
+  <main>
+    <header class="release-hero photo-banner" id="overview">
+      <nav class="container banner-nav" aria-label="Разделы сайта">
+        <a href="/product">О продукте</a>
       </nav>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="intro" id="overview" aria-labelledby="page-title">
-      <h1 id="page-title">Какой релиз<br>выглядит сильнее?</h1>
-      <p>Сравните потенциал двух игр стать хитами или измените один параметр и посмотрите, как на него отреагирует модель.</p>
-    </section>
-
-    <section class="board" id="board" aria-labelledby="board-title">
-      <div class="board-header">
-        <h2 id="board-title">Сравнение сценариев</h2>
-        <p id="status" role="status">Загрузка демосценариев…</p>
+      <div class="container release-hero-content">
+        <h1 id="page-title">Станет ли компьютерная игра хитом?</h1>
+        <p class="release-hero-subtitle">Сравните две игры до релиза или проверьте, как цена и другие параметры влияют на оценку модели.</p>
+        <a class="button banner-action" href="#scenarios">Настроить игры <span aria-hidden="true">↓</span></a>
       </div>
-      <div class="scores" id="scores" aria-live="polite" aria-atomic="true" aria-busy="true">
-        <article class="score score-a" id="score-a">
-          <div class="score-heading"><span class="tag">A</span><h3 id="name-a">Сценарий A</h3></div>
-          <div class="score-value"><strong id="value-a">—</strong><span>из 100 баллов</span></div>
-          <div class="score-track" aria-hidden="true"><span id="bar-a"></span></div>
-        </article>
-        <article class="score score-b" id="score-b">
-          <div class="score-heading"><span class="tag">B</span><h3 id="name-b">Сценарий B</h3></div>
-          <div class="score-value"><strong id="value-b">—</strong><span>из 100 баллов</span></div>
-          <div class="score-track" aria-hidden="true"><span id="bar-b"></span></div>
-        </article>
-      </div>
-      <div class="verdict" id="verdict" hidden>
-        <strong id="leader"></strong><span id="difference"></span>
-        <p id="single-change" class="single-change" hidden></p>
-      </div>
-    </section>
+    </header>
 
-    <form class="workspace" id="release-form" novalidate>
-      <div class="workspace-header" id="scenarios">
-        <div>
-          <h2>Параметры релизов</h2>
-          <p>Выберите демо-игру или добавьте свою и сравните варианты.</p>
+    <div class="container release-content">
+      <section class="panel board" id="board" tabindex="-1" aria-labelledby="board-title">
+        <div class="board-header">
+          <h2 id="board-title">Оценки игр</h2>
+          <p id="status" role="status">Загрузка игр…</p>
         </div>
-        <div class="actions">
-          <button type="button" class="button secondary" id="copy" disabled>Копировать A в B <span aria-hidden="true">→</span></button>
-          <button type="submit" class="button primary" id="compare" disabled>Сравнить сценарии</button>
+        <div class="scores" id="scores" aria-live="polite" aria-atomic="true" aria-busy="true"></div>
+        <div class="verdict" id="verdict" hidden>
+          <strong id="leader"></strong><span id="difference"></span>
         </div>
-      </div>
-      <p class="error" id="form-error" role="alert" hidden></p>
-      <div class="scenario-grid" id="scenario-grid" aria-busy="true"></div>
-    </form>
+      </section>
 
-    <details class="change-panel" id="experiment" hidden>
-      <summary>Проверить изменение одного параметра</summary>
-      <p class="experiment-note">Возьмите сценарий A за основу. Новый вариант займёт место сценария B.</p>
-      <form class="experiment-form" id="experiment-form">
-        <label class="field"><span>Параметр</span><select id="experiment-field"></select></label>
-        <div id="experiment-value"></div>
-        <button class="button primary" type="submit">Создать B и сравнить</button>
-        <p class="error" id="experiment-error" role="alert" hidden></p>
+      <form class="workspace" id="release-form" novalidate>
+        <div class="workspace-header" id="scenarios">
+          <h2>Настройки игр</h2>
+          <button type="button" class="button secondary" id="add-game" disabled><span aria-hidden="true">+</span> Добавить игру</button>
+        </div>
+        <div class="scenario-grid" id="scenario-grid" aria-busy="true"></div>
+        <p class="error" id="form-error" role="alert" hidden></p>
+        <div class="compare-actions">
+          <button type="submit" class="button primary" id="compare" disabled>Сравнить игры <span aria-hidden="true">↑</span></button>
+        </div>
       </form>
-    </details>
 
-    <details class="change-panel" id="changes" hidden>
-      <summary>Различия в параметрах <span id="change-count"></span></summary>
-      <div id="change-list"></div>
-    </details>
+      <details class="panel change-panel" id="experiment" hidden>
+        <summary>Проверить изменение одного параметра</summary>
+        <p>Возьмите первую игру за основу, чтобы добавить вариант с одним изменением.</p>
+        <form class="experiment-form" id="experiment-form" novalidate>
+          <label class="field"><span>Параметр</span><select id="experiment-field"></select></label>
+          <div id="experiment-value"></div>
+          <button class="button secondary" type="submit">Добавить вариант и сравнить</button>
+          <p class="error" id="experiment-error" role="alert" hidden></p>
+        </form>
+      </details>
 
-    <section class="recommendations" id="recommendations" aria-labelledby="recommendations-title">
-      <h2 id="recommendations-title">Рекомендации игровому издателю</h2>
-      <ol>
-        <li><strong>Определите порядок тестов.</strong> При ограниченном бюджете сначала покажите аудитории демо игры с более высокой оценкой. Сравните долю игроков, добавивших игру в список желаемого после теста.</li>
-        <li><strong>Проверяйте по одному изменению.</strong> Скопируйте сценарий и измените, например, цену. Если оценка заметно изменилась, проверьте гипотезу на сопоставимых группах игроков до релиза.</li>
-        <li><strong>Учитывайте затраты на выпуск.</strong> Перед увеличением бюджета на продвижение сопоставьте результаты теста с затратами и ожидаемыми продажами. При близких оценках используйте результаты теста, чтобы выбрать приоритет.</li>
-      </ol>
-    </section>
+      <details class="panel change-panel" id="changes" hidden>
+        <summary>Различия в параметрах <span id="change-count"></span></summary>
+        <div id="change-list"></div>
+      </details>
 
-    <section class="method" id="method" aria-labelledby="method-title">
-      <h2 id="method-title">Как читать сравнение</h2>
-      <p>Ансамбль v7 ранжирует игры по дорелизным характеристикам. Чем выше балл, тем выше игра в ранжировании. Шкала показывает оценку модели, а связь баллов с фактической долей хитов на рынке отдельно не проверялась.</p>
-      <p>Лучший результат команды на публичной части соревнования — ROC-AUC 0,87476. Демо-игры вымышлены. Диапазоны формы соответствуют признакам, на которых обучена модель.</p>
-      <a href="https://www.kaggle.com/competitions/case3-game" target="_blank" rel="noopener">Условия и данные на Kaggle <span aria-hidden="true">↗</span></a>
-    </section>
+    </div>
   </main>
 
+  <template id="score-template">
+    <article class="score">
+      <div class="score-heading"><h3></h3><span class="leader-badge" hidden>Лучшая оценка</span></div>
+      <div class="score-value"><strong>—</strong><span>из 100 баллов</span></div>
+      <div class="score-track" aria-hidden="true"><span></span></div>
+    </article>
+  </template>
+
   <template id="scenario-template">
-    <article class="scenario">
+    <article class="panel scenario">
       <div class="scenario-header">
-        <span class="tag"></span>
         <h3></h3>
-        <button type="button" class="button secondary new-game"><span aria-hidden="true">+</span> Своя игра</button>
+        <button type="button" class="button secondary remove-game" hidden>Убрать</button>
       </div>
-      <div class="field-grid scenario-identity">
-        <label class="field"><span>Выбрать игру</span><select class="preset"></select></label>
-        <label class="field"><span>Название сценария</span><input class="scenario-name" type="text" maxlength="80" autocomplete="off"></label>
+      <label class="field game-picker"><span>Выбрать игру</span><select class="preset"></select></label>
+      <div class="field-grid core-fields">
+        <label class="field game-title"><span>Название игры</span><input class="scenario-name" type="text" maxlength="80" autocomplete="off"></label>
       </div>
-      <div class="field-grid core-fields"></div>
       <details class="extra">
         <summary>Дополнительные параметры <span class="chevron" aria-hidden="true"></span></summary>
         <div class="field-grid detail-fields"></div>
       </details>
       <div class="scenario-footer">
         <button type="button" class="button secondary save-game">Сохранить игру</button>
+        <button type="button" class="button secondary delete-game" hidden>Удалить из моих игр</button>
         <p class="game-message" role="status" hidden></p>
       </div>
     </article>
   </template>
 
-  <footer class="container footer">Учебный проект СГТУ · We didn’t test</footer>
-  <noscript><p class="container">Для сравнения сценариев включите JavaScript.</p></noscript>
+  <noscript><p class="container">Для сравнения игр включите JavaScript.</p></noscript>
 </body>
 </html>
