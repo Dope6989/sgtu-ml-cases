@@ -12,7 +12,7 @@
   <header class="top">
     <div class="shell top-inner">
       <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Велопрокат</a>
-      <nav aria-label="Разделы сайта"><a href="#forecast">Прогноз</a><a href="#method">О модели</a></nav>
+      <nav aria-label="Разделы сайта"><a href="#forecast">Прогноз</a><a href="#recommendations">Рекомендации</a><a href="#method">О модели</a></nav>
     </div>
   </header>
 
@@ -66,9 +66,18 @@
       </div>
     </section>
 
+    <section class="panel recommendations" id="recommendations" aria-labelledby="recommendations-title">
+      <h2 id="recommendations-title">Рекомендации оператору велопроката</h2>
+      <ul>
+        <li><strong>Подготовьте парк до пика.</strong> По графику определите часы роста спроса. Перед ними проверьте остатки на станциях и пополните точки, где по истории чаще всего не хватает велосипедов.</li>
+        <li><strong>Планируйте обслуживание на тихие часы.</strong> Используйте периоды низкого спроса для ремонта и перемещения велосипедов между станциями.</li>
+        <li><strong>Сверяйте прогноз с фактическим спросом.</strong> Сравните похожие дни по погоде и дню недели. После смены проверьте, где аренда превысила прогноз, и скорректируйте резерв на следующий такой день.</li>
+      </ul>
+    </section>
+
     <section class="method" id="method" aria-labelledby="method-title">
       <h2 id="method-title">Как читать прогноз</h2>
-      <p>Ансамбль двух моделей CatBoost использует расписание, погоду в соседние часы и похожие дни. В часы закрытия прогноз равен нулю. График показывает оценку числа аренд по данным конкурса.</p>
+      <p>Ансамбль двух моделей CatBoost использует расписание, погоду в соседние часы и похожие дни. В часы закрытия прогноз равен нулю. График показывает число аренд по всей сети. Для расчёта запаса на конкретной станции нужны её остатки, статистика возвратов и длительность поездок.</p>
       <a href="https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026" target="_blank" rel="noopener">Условия и данные на Kaggle <span aria-hidden="true">↗</span></a>
     </section>
   </main>
