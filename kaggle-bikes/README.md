@@ -1,6 +1,6 @@
 # Прогноз спроса на велопрокат
 
-Ансамбль двух моделей CatBoost, обученных на конкурсных данных, получил **MAE 70,32576** на публичном лидерборде 11 декабря 2026 года. Ноутбук строит погодные признаки и обнуляет прогноз для часов, когда прокат закрыт. [Лидерборд Kaggle](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/leaderboard)
+**Bike Rhythm** получил MAE **57,39542** на открытой части [Kaggle](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/leaderboard). Второй финальный вариант Bike Context получил 57,47636. Обе отправки выбраны для закрытого подсчёта. [Ноутбук двух моделей](final/solution.ipynb) · [Модели и CSV](final/) · [Сравнение на шести разбиениях по целым дням](final/validation.csv).
 
 ## Сайт и запуск
 
@@ -20,11 +20,10 @@ python -m venv .venv
 
 ## Воспроизведение
 
-Скачайте `train.csv`, `test.csv` и `sample_submission.csv` в `data/` и выполните `python -X utf8 train.py`. Скрипт проверяет ансамбль на отложенных целых днях, затем переобучает его на всей тренировочной выборке и сохраняет модель с погодными признаками. [Данные Kaggle](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/data)
+Скачайте [файлы конкурса](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/data) в папку `data/`. В папке кейса выполните `python final/reproduce.py` для сверки модели или `python final/reproduce.py --train` для повторного обучения. Подробнее в [инструкции](final/README.md).
 
-- [Исходный ноутбук](leaderboard/bike-rental-weather-ensemble-comparison.ipynb) с моделью и сравнением экспериментов.
-- [model.joblib](model.joblib) с двумя обученными моделями и подготовленными признаками для 365 дней.
-- [metrics.json](metrics.json) с MAE **65,92690** на 62 отложенных днях и [submission.csv](submission.csv) с 1320 прогнозами. Все прогнозы совпали с локальным запуском исходного ноутбука.
-- [Исходный CSV из Kaggle](leaderboard/submission_weather_ensemble.csv) с публичным MAE **70,32576**. Средняя абсолютная разница между исходной отправкой и локально воспроизведёнными прогнозами составляет 6,92 аренды.
+Сайт загружает `final/model.joblib` и `final/calendar.joblib`. Погодные признаки, вклад регрессий и поправка около полуночи рассчитаны заранее для фиксированного календаря. FastAPI запускает нейросети и CatBoost при запросе и объединяет результаты. Для пересборки календаря после замены модели выполните `python final/export_calendar.py`. Вне конкурсных дней качество не проверялось.
+
+Прежние `train.py`, `model.joblib`, `metrics.json`, `submission.csv` в корне кейса и материалы `leaderboard/` относятся к базовой версии с двумя CatBoost. Сайт использует файлы из `final/`.
 
 Исходные данные предоставил S. V. Easwaramoorthy (2020) через UCI Machine Learning Repository. Организаторы Kaggle адаптировали данные для соревнования, а скрипт собирает из них погодные признаки. [Исходный набор](https://doi.org/10.24432/C5F62R) · [Лицензия CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

@@ -11,10 +11,10 @@
 
 | Кейс | Лучший результат команды | Автор отправки и метод | Основные материалы |
 | --- | ---: | --- | --- |
-| Кто вылетит из вуза? | Macro-F1 0,81749 | Halo6989, нейросеть MLP | [Код и сервис](sgtu-dropout/) · [Ноутбук](sgtu-dropout/round3/sgtu-dropout-alternative-models.ipynb) · [Kaggle](https://www.kaggle.com/competitions/sgtu-student-dropout-2026/leaderboard) |
+| Кто вылетит из вуза? | Macro-F1 0,81827 | Halo6989, Student Blend | [Код и сервис](sgtu-dropout/) · [Ноутбук](sgtu-dropout/final/solution.ipynb) · [Kaggle](https://www.kaggle.com/competitions/sgtu-student-dropout-2026/leaderboard) |
 | Станет ли компьютерная игра хитом? | ROC-AUC 0,88058 | Halo6989, Final Game | [Код и сервис](kaggle-games/) · [Ноутбук](kaggle-games/leaderboard/final-game.ipynb) · [Kaggle](https://www.kaggle.com/competitions/case3-game/leaderboard) |
 | Заменит ли ИИ человека? | Macro-F1 0,90511 | Halo6989, Winner mix | [Код и сервис](kaggle-ai-jobs/) · [Ноутбук](kaggle-ai-jobs/leaderboard/final-ai.ipynb) · [Kaggle](https://www.kaggle.com/competitions/will-ai-replace-humans/leaderboard) |
-| Прогноз спроса на велопрокат | MAE 70,32576 | Halo6989, ансамбль двух CatBoost | [Код и сервис](kaggle-bikes/) · [Ноутбук](kaggle-bikes/leaderboard/bike-rental-weather-ensemble-comparison.ipynb) · [Kaggle](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/leaderboard) |
+| Прогноз спроса на велопрокат | MAE 57,39542 | Halo6989, Bike Rhythm | [Код и сервис](kaggle-bikes/) · [Ноутбук](kaggle-bikes/final/solution.ipynb) · [Kaggle](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/leaderboard) |
 
 ## Материалы для защиты
 

@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from threadpoolctl import threadpool_limits
 
 from features import FEATURES
+from serving import predict_risk
 
 ROOT = Path(__file__).resolve().parent
 Binary = Annotated[int, Field(strict=True, ge=0, le=1)]
@@ -55,10 +56,11 @@ class Prediction(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app):
-    # Загружаем только локальный артефакт, созданный train.py.
-    bundle = joblib.load(ROOT / "model.joblib")
-    if bundle["features"] != FEATURES or set(StudentProfile.model_fields) != set(FEATURES):
+    bundle = joblib.load(ROOT / "final" / "model.joblib")
+    if set(bundle["features"]) != set(FEATURES) or set(StudentProfile.model_fields) != set(FEATURES):
         raise RuntimeError("Схема сохранённой модели несовместима с сервисом.")
+    encoder = bundle["members"][0][1].steps[0][1].named_transformers_["category"]
+    bundle["categories"] = dict(zip(("gender", "program"), (v.tolist() for v in encoder.categories_), strict=True))
     app.state.bundle = bundle
     yield
 
@@ -74,7 +76,8 @@ def home():
 
 @app.get("/health")
 def health(request: Request):
-    return {"status": "ok", "model": request.app.state.bundle["name"]}
+    return {"status": "ok", "model": "student_blend", "public_macro_f1": 0.81827,
+            "threshold": request.app.state.bundle["threshold"]}
 
 
 @app.get("/form-options", include_in_schema=False)
@@ -98,6 +101,6 @@ def predict(profile: StudentProfile, request: Request):
         raise HTTPException(status_code=422, detail=errors)
     row = pd.DataFrame([values], columns=bundle["features"])
     with threadpool_limits(limits=1):
-        score = float(bundle["model"].predict_proba(row)[0, 1])
+        score = float(predict_risk(bundle, row)[0])
     threshold = bundle["threshold"]
     return Prediction(dropout=int(score >= threshold), score=score, threshold=threshold)

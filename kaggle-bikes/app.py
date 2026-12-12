@@ -3,13 +3,13 @@
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-import joblib
 from fastapi import FastAPI, Path, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from train import DAY, ROOT, WEEKDAYS, predict_rentals
+from train import DAY, ROOT, WEEKDAYS
+from serving import load_bundle, predict_rentals
 
 
 SITE = ROOT / "site"
@@ -61,7 +61,7 @@ def describe_days(calendar):
 
 @asynccontextmanager
 async def lifespan(app):
-    app.state.bundle = joblib.load(ROOT / "model.joblib")
+    app.state.bundle = load_bundle(ROOT / "final")
     app.state.days = describe_days(app.state.bundle["calendar"])
     yield
 
@@ -77,7 +77,7 @@ def index():
 
 @app.get("/health")
 def health(request: Request):
-    return {"status": "ok", "model": request.app.state.bundle["name"]}
+    return {"status": "ok", "model": request.app.state.bundle["name"], "public_mae": 57.39542}
 
 
 @app.get("/days")
@@ -90,7 +90,7 @@ def days(request: Request):
 def forecast(day: Annotated[int, Path(ge=1, le=365)], request: Request):
     bundle = request.app.state.bundle
     rows = bundle["calendar"].xs(day, level=DAY, drop_level=False)
-    predictions = predict_rentals(bundle["models"], rows)
+    predictions = predict_rentals(bundle, rows)
     hours = [HourInfo(hour=hour, predicted_rentals=prediction, open=is_open, temperature_c=temp, rain_mm=rain)
              for (_, hour), prediction, is_open, temp, rain in
              zip(rows.index, predictions, rows.open, rows.temp, rows.rain, strict=True)]
@@ -100,9 +100,9 @@ def forecast(day: Annotated[int, Path(ge=1, le=365)], request: Request):
 @app.post("/predict", response_model=RentalPrediction)
 def predict(profile: RentalRequest, request: Request):
     bundle = request.app.state.bundle
-    rows = bundle["calendar"].loc[[(profile.day, profile.hour)]]
+    rows = bundle["calendar"].xs(profile.day, level=DAY, drop_level=False)
     return RentalPrediction(
-        predicted_rentals=float(predict_rentals(bundle["models"], rows)[0]),
-        open=bool(rows.open.iloc[0]),
-        temperature_c=float(rows.temp.iloc[0]),
+        predicted_rentals=float(predict_rentals(bundle, rows)[profile.hour]),
+        open=bool(rows.open.iloc[profile.hour]),
+        temperature_c=float(rows.temp.iloc[profile.hour]),
     )
