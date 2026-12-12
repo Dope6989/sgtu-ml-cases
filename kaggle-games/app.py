@@ -66,7 +66,7 @@ def render_product_page(model_path, model_name):
     if metadata:
         for link in metadata.links:
             sources.append(f'<a href="{escape(str(link.url))}">{escape(link.label)}</a>')
-    sources.append('<a href="https://github.com/Dope6989/sgtu-ml-cases/tree/submission-clean/kaggle-games/final">Материалы моделей в репозитории</a>')
+    sources.append('<a href="https://github.com/Dope6989/sgtu-ml-cases/tree/main/kaggle-games/final">Материалы моделей в репозитории</a>')
     sources.append('<a href="https://www.kaggle.com/competitions/case3-game/leaderboard">Лидерборд Kaggle</a>')
     metric = metadata.roc_auc if metadata else None
     score = f'<strong>{escape(metric)}</strong> · ROC-AUC на публичном лидерборде.' if metric else (
