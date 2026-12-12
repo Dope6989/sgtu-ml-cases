@@ -34,10 +34,14 @@ input[type="checkbox"], summary { cursor: pointer; }
   border-radius: 0;
 }
 .bike-model-hero { --banner-image: url("model-bike-share.jpg"); background-position: center 50%; }
-.bike-hero .banner-nav a:first-child, .bike-hero .banner-nav a:hover {
+.bike-hero .banner-nav a {
   background: var(--hero-action);
   border-color: var(--hero-action);
   color: var(--hero-action-ink);
+}
+.bike-hero .banner-nav a:hover, .bike-hero .banner-nav a:focus-visible {
+  background: #e2fbf2;
+  border-color: #e2fbf2;
 }
 .bike-hero-content { display: grid; align-content: center; justify-items: start; gap: 14px; }
 .bike-hero h1 {
