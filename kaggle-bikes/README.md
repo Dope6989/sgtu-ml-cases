@@ -1,4 +1,4 @@
-# Прогноз спроса на велопрокат
+# Прогнозирование спроса на велопрокат
 
 **Bike Rhythm** получил MAE **57,39542** на открытой части [Kaggle](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/leaderboard). Второй финальный вариант Bike Context получил 57,47636. Обе отправки выбраны для закрытого подсчёта. [Ноутбук двух моделей](final/solution.ipynb) · [Модели и CSV](final/) · [Сравнение на шести разбиениях по целым дням](final/validation.csv).
 

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f7f5">
+  <title>О модели · Прогнозирование спроса на велопрокат</title>
+  <link rel="stylesheet" href="/assets/top-design.css">
+  <link rel="stylesheet" href="/assets/site.css?v=model11">
+</head>
+<body>
+  <header class="photo-banner bike-hero bike-model-hero">
+    <nav class="container banner-nav" aria-label="Разделы сайта">
+      <a href="/">← К прогнозу</a>
+    </nav>
+    <div class="container bike-hero-content">
+      <h1>Bike Rhythm</h1>
+      <p>Сайт использует Bike Rhythm для почасового прогноза спроса на велопрокат.</p>
+    </div>
+  </header>
+  <main class="container bike-model-content">
+    <section class="panel model-card" aria-labelledby="ensemble-title">
+      <h2 id="ensemble-title">Как устроен прогноз</h2>
+      <p>Bike Rhythm объединяет две модели CatBoost, регрессии с нелинейными преобразованиями и нейросети SiLU. В дождливые дни ансамбль перераспределяет веса, а около полуночи корректирует прогноз по соседним часам. В часы закрытия прогноз равен нулю.</p>
+    </section>
+    <section class="panel model-card" aria-labelledby="data-title">
+      <h2 id="data-title">Какие данные учитываются</h2>
+      <p>Сервис использует погоду, праздничный календарь и расписание из конкурсного набора за 365 дней. Для своей даты сайт ищет день с похожими погодой и типом дня. Почасовой прогноз рассчитывается для этого аналога.</p>
+    </section>
+    <section class="panel model-card" aria-labelledby="quality-title">
+      <h2 id="quality-title">Качество прогноза</h2>
+      <p class="model-score"><strong>57,39542</strong> · MAE на публичном лидерборде.</p>
+      <p><strong>59,34</strong> · MAE на локальной проверке по шести разбиениям, в которые дни включались целиком. На тех же разбиениях базовая модель получила 71,34.</p>
+      <p>MAE показывает среднюю абсолютную ошибку в арендах за час. Чем меньше значение, тем точнее прогноз.</p>
+      <div class="model-links">
+        <a href="https://github.com/Dope6989/sgtu-ml-cases/blob/main/kaggle-bikes/final/solution.ipynb">Ноутбук моделей</a>
+        <a href="https://github.com/Dope6989/sgtu-ml-cases/blob/main/kaggle-bikes/final/validation.csv">Локальная проверка</a>
+        <a href="https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/leaderboard">Лидерборд Kaggle</a>
+      </div>
+    </section>
+    <section class="panel model-card" aria-labelledby="reading-title">
+      <h2 id="reading-title">Как читать прогноз</h2>
+      <p>График показывает спрос по всей сети. Для оценки запаса на отдельной станции нужны её остатки, статистика возвратов и длительность поездок.</p>
+      <div class="model-links">
+        <a href="https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/data">Данные конкурса</a>
+        <a href="https://github.com/Dope6989/sgtu-ml-cases/tree/main/kaggle-bikes/final">Код и результаты</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

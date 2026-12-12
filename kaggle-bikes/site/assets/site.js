@@ -1,15 +1,22 @@
 const byId = (id) => document.getElementById(id);
 const selectorA = byId("day-a");
-const selectorB = byId("day-b");
+const comparisonDays = byId("comparison-days");
+const customDate = byId("custom-date");
+const customTemperature = byId("custom-temperature");
+const customRain = byId("custom-rain");
+const dateFormat = new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeZone: "UTC" });
+const weekdayFormat = new Intl.DateTimeFormat("ru-RU", { weekday: "long", timeZone: "UTC" });
+const customStatus = byId("custom-status");
+const STORAGE_KEY = "sgtu-bike-custom-days";
 const dayType = byId("day-type");
 const weatherFilter = byId("day-weather");
-const compare = byId("compare");
 const hourInput = byId("hour");
 const chart = byId("chart");
 const guide = byId("chart-guide");
 const tooltip = byId("chart-tooltip");
 const context = chart.getContext("2d");
-const colors = ["#17684d", "#365ab2"];
+const theme = getComputedStyle(document.documentElement);
+const colors = ["--forecast-primary", "--forecast-secondary"].map((name) => theme.getPropertyValue(name).trim());
 const format = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
 const integer = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
 const cache = new Map();
@@ -17,9 +24,12 @@ let forecasts = [];
 let activeRequest;
 let plot;
 let calendar = [];
+let customDays = [];
 
 const time = (hour) => `${String(hour).padStart(2, "0")}:00`;
-const dayName = (day) => `День ${day.day} · ${day.weekday.toLowerCase()}`;
+const dayName = (day) => day.name ?? `День ${day.day} · ${day.weekday.toLowerCase()}`;
+const seriesColor = (index) => colors[index] ?? `hsl(${(17 + index * 137.508) % 360} 56% 40%)`;
+const comparisonSelectors = () => [...comparisonDays.querySelectorAll("select")];
 
 function filterDays(preferred = selectorA.value) {
   const matching = calendar.filter((day) => {
@@ -32,6 +42,86 @@ function filterDays(preferred = selectorA.value) {
   selectorA.disabled = matching.length === 0;
   if (matching.some((day) => String(day.day) === String(preferred))) selectorA.value = preferred;
   byId("day-count").textContent = `Найдено дней · ${matching.length}`;
+}
+
+function fillComparisonSelect(select, selected) {
+  select.replaceChildren(...[...calendar, ...customDays].map((day) => new Option(dayName(day), day.id ?? day.day)));
+  if ([...select.options].some((option) => option.value === selected)) select.value = selected;
+}
+
+function addComparisonDay(value) {
+  const row = document.createElement("div");
+  row.className = "comparison-day";
+  const label = document.createElement("label");
+  label.textContent = "День для сравнения";
+  const select = document.createElement("select");
+  fillComparisonSelect(select, value);
+  label.append(select);
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "button secondary";
+  remove.textContent = "Убрать";
+  remove.addEventListener("click", () => {
+    row.remove();
+    byId("add-day").focus();
+    update();
+  });
+  select.addEventListener("change", update);
+  row.append(label, remove);
+  comparisonDays.append(row);
+  return select;
+}
+
+function findForecastDay(date, temperature, rain) {
+  const weekday = weekdayFormat.format(date);
+  const weekend = ["суббота", "воскресенье"].includes(weekday);
+  const wet = rain > 0;
+  let best;
+  let bestScore = Infinity;
+  for (const candidate of calendar) {
+    if (!candidate.open_hours || candidate.holiday) continue;
+    const candidateWeekday = candidate.weekday.toLowerCase();
+    const candidateWeekend = ["суббота", "воскресенье"].includes(candidateWeekday);
+    if (candidateWeekend !== weekend || (candidate.rain_mm > 0) !== wet) continue;
+    const score = Math.abs(candidate.temperature_c - temperature)
+      + 4 * Math.abs(Math.log1p(candidate.rain_mm) - Math.log1p(rain))
+      + (candidateWeekday === weekday ? 0 : 1);
+    if (score < bestScore) {
+      best = candidate;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+function saveCustomDay() {
+  const date = customDate.valueAsDate;
+  const temperature = customTemperature.valueAsNumber;
+  const rain = customRain.valueAsNumber;
+  for (const input of [customDate, customTemperature, customRain]) {
+    if (!input.reportValidity()) return;
+  }
+  const base = findForecastDay(date, temperature, rain);
+  if (!base) {
+    customStatus.textContent = "В календаре нет рабочего дня с такими условиями.";
+    return;
+  }
+  const name = dateFormat.format(date);
+  const existing = customDays.find((day) => day.name === name && day.day === base.day);
+  const day = existing ?? { id: `custom-${crypto.randomUUID()}`, day: base.day, name };
+  if (!existing) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...customDays, day]));
+      customDays.push(day);
+    } catch {
+      customStatus.textContent = "Браузер не смог сохранить прогноз.";
+      return;
+    }
+  }
+  for (const select of comparisonSelectors()) fillComparisonSelect(select, select.value);
+  if (!comparisonSelectors().some((select) => select.value === day.id)) addComparisonDay(day.id);
+  customStatus.textContent = `День-ориентир: ${dayName(base)}, ${format.format(base.temperature_c)} °C, ${format.format(base.rain_mm)} мм осадков.`;
+  update();
 }
 
 function hourAt(x) {
@@ -55,7 +145,7 @@ function showTooltip(event) {
       const row = document.createElement("p");
       const value = document.createElement("strong");
       value.textContent = integer.format(day.hours[hour].predicted_rentals);
-      row.append(forecasts.length === 1 ? "Аренд за час" : `День ${day.day} · аренд`, value);
+      row.append(forecasts.length === 1 ? "Аренд за час" : `${dayName(day)} · аренд`, value);
       return row;
     });
     tooltip.replaceChildren(heading, ...rows);
@@ -88,22 +178,25 @@ async function getForecast(day, signal) {
 }
 
 function renderSummaries() {
-  const cards = forecasts.map((day) => {
+  const cards = forecasts.map((day, index) => {
     const card = byId("summary-template").content.firstElementChild.cloneNode(true);
+    card.style.setProperty("--series", seriesColor(index));
     const total = day.hours.reduce((sum, hour) => sum + hour.predicted_rentals, 0);
     const peak = day.hours.reduce((best, hour) => hour.predicted_rentals > best.predicted_rentals ? hour : best);
     card.querySelector("h3").textContent = dayName(day);
     card.querySelector(".daily").textContent = integer.format(total);
     card.querySelector(".peak").textContent = day.open_hours ? `${time(peak.hour)} · ${integer.format(peak.predicted_rentals)}` : "Закрыто";
     const weather = `${format.format(day.temperature_c)} °C в среднем · ${format.format(day.rain_mm)} мм осадков`;
-    card.querySelector(".weather").textContent = `${weather} · ${day.open_hours} ч работы${day.holiday ? " · праздник" : ""}`;
+    const reference = day.isAnalog ? `Ориентир: день ${day.day} · ` : "";
+    card.querySelector(".weather").textContent = `${reference}${weather} · ${day.open_hours} ч работы${day.holiday ? " · праздник" : ""}`;
     return card;
   });
   byId("summaries").replaceChildren(...cards);
-  byId("legend").replaceChildren(...forecasts.map((day) => {
+  byId("legend").replaceChildren(...forecasts.map((day, index) => {
     const label = document.createElement("span");
     const swatch = document.createElement("i");
     swatch.className = "swatch";
+    swatch.style.backgroundColor = seriesColor(index);
     label.append(swatch, dayName(day));
     return label;
   }));
@@ -130,8 +223,8 @@ function drawChart() {
   const x = (hour) => area.left + (area.right - area.left) * hour / 23;
   const y = (value) => area.bottom - (area.bottom - area.top) * value / (step * 4);
   context.font = "11px system-ui";
-  context.fillStyle = "#4a5e54";
-  context.strokeStyle = "#d7ded1";
+  context.fillStyle = theme.getPropertyValue("--muted").trim();
+  context.strokeStyle = theme.getPropertyValue("--line").trim();
   context.lineWidth = 1;
   context.textAlign = "right";
   for (let tick = 0; tick <= 4; tick++) {
@@ -145,7 +238,7 @@ function drawChart() {
   context.textAlign = "center";
   for (const hour of [0, 4, 8, 12, 16, 20, 23]) context.fillText(time(hour), x(hour), height - 5);
   forecasts.forEach((day, index) => {
-    context.strokeStyle = colors[index];
+    context.strokeStyle = seriesColor(index);
     context.lineWidth = 2.5;
     context.lineJoin = "round";
     context.beginPath();
@@ -158,8 +251,8 @@ function drawChart() {
   });
   const selected = Number(hourInput.value);
   forecasts.forEach((day, index) => {
-    context.fillStyle = colors[index];
-    context.strokeStyle = "#fcfdf9";
+    context.fillStyle = seriesColor(index);
+    context.strokeStyle = theme.getPropertyValue("--surface").trim();
     context.lineWidth = 2;
     context.beginPath();
     context.arc(x(selected), y(day.hours[selected].predicted_rentals), 5, 0, 2 * Math.PI);
@@ -177,7 +270,7 @@ function renderHour() {
     const hour = day.hours[selected];
     const line = document.createElement("p");
     const result = document.createElement("strong");
-    result.textContent = `День ${day.day} · ${integer.format(hour.predicted_rentals)} аренд`;
+    result.textContent = `${dayName(day)} · ${integer.format(hour.predicted_rentals)} аренд`;
     line.append(result, `${hour.open ? "Прокат открыт" : "Прокат закрыт"} · ${format.format(hour.temperature_c)} °C · ${format.format(hour.rain_mm)} мм осадков`);
     return line;
   }));
@@ -187,7 +280,7 @@ function renderHour() {
 function renderTable() {
   const table = document.createElement("table");
   const head = table.createTHead().insertRow();
-  for (const label of ["Час", ...forecasts.map((day) => `День ${day.day}, аренд`)]) {
+  for (const label of ["Час", ...forecasts.map((day) => `${dayName(day)}, аренд`)]) {
     const cell = document.createElement("th");
     cell.scope = "col";
     cell.textContent = label;
@@ -207,25 +300,30 @@ function renderTable() {
 
 async function update() {
   activeRequest?.abort();
-  byId("second-day").hidden = !compare.checked;
-  if (!selectorA.value) {
+  const selected = [...new Set([selectorA.value, ...comparisonSelectors().map((select) => select.value)].filter(Boolean))];
+  if (!selected.length) {
     resetChart("Для этих условий дней нет. Измените фильтры.");
     return;
   }
   const controller = new AbortController();
   activeRequest = controller;
-  const selected = [selectorA.value];
-  if (compare.checked && selectorB.value !== selectorA.value) selected.push(selectorB.value);
   byId("status").textContent = "Загружаем прогноз…";
   try {
-    const results = await Promise.all(selected.map((day) => getForecast(day, controller.signal)));
+    const requested = new Map();
+    const results = await Promise.all(selected.map(async (id) => {
+      const own = customDays.find((day) => day.id === id);
+      const key = own ? String(own.day) : id;
+      if (!requested.has(key)) requested.set(key, getForecast(key, controller.signal));
+      const forecast = await requested.get(key);
+      return own ? { ...forecast, name: own.name, isAnalog: true } : forecast;
+    }));
     if (controller.signal.aborted) return;
     forecasts = results;
     hideHover();
     renderSummaries();
     byId("chart-content").hidden = false;
     byId("data-panel").hidden = false;
-    byId("status").textContent = compare.checked && selected.length === 1 ? "Для сравнения выберите другой день." : "";
+    byId("status").textContent = comparisonSelectors().length && selected.length === 1 ? "Для сравнения выберите другой день." : "";
     renderHour();
     renderTable();
   } catch (error) {
@@ -246,18 +344,29 @@ function resetChart(message) {
 async function start() {
   const catalog = await get("/days");
   calendar = catalog.days;
-  selectorB.append(...calendar.map((day) => new Option(dayName(day), day.day)));
-  for (const selector of [selectorB, dayType, weatherFilter]) {
-    selector.disabled = false;
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (Array.isArray(stored)) {
+      customDays = stored.filter((day) => typeof day?.id === "string" && day.id.startsWith("custom-")
+        && typeof day.name === "string" && calendar.some(({ day: id }) => id === day.day));
+    }
+  } catch {
+    customDays = [];
   }
+  for (const control of [dayType, weatherFilter, byId("save-day"), byId("add-day")]) control.disabled = false;
   for (const filter of [dayType, weatherFilter]) {
     filter.addEventListener("change", () => { filterDays(); update(); });
   }
-  for (const selector of [selectorA, selectorB]) selector.addEventListener("change", update);
+  selectorA.addEventListener("change", update);
   filterDays(catalog.examples[0].day);
-  selectorB.value = catalog.examples[1].day;
-  compare.disabled = false;
-  compare.addEventListener("change", update);
+  byId("add-day").addEventListener("click", () => {
+    const used = new Set([selectorA.value, ...comparisonSelectors().map((select) => select.value)]);
+    const next = [...catalog.examples, ...calendar, ...customDays].find((day) => !used.has(String(day.id ?? day.day)));
+    const select = addComparisonDay(String(next?.id ?? next?.day ?? selectorA.value));
+    select.focus();
+    update();
+  });
+  byId("save-day").addEventListener("click", saveCustomDay);
   for (const example of catalog.examples) {
     const button = document.createElement("button");
     button.type = "button";

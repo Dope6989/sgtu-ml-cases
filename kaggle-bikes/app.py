@@ -69,13 +69,18 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Прогноз спроса на велопрокат", lifespan=lifespan)
+app = FastAPI(title="Прогнозирование спроса на велопрокат", lifespan=lifespan)
 app.mount("/assets", StaticFiles(directory=SITE / "assets"), name="assets")
 
 
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(SITE / "index.html")
+
+
+@app.get("/model", include_in_schema=False)
+def model_page():
+    return FileResponse(SITE / "model.html")
 
 
 @app.get("/health")

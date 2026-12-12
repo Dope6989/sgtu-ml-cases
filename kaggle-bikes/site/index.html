@@ -3,25 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eef1e8">
-  <title>Велопрокат · Почасовой спрос</title>
-  <link rel="stylesheet" href="/assets/site.css">
-  <script src="/assets/site.js" defer></script>
+  <meta name="theme-color" content="#f1f7f5">
+  <title>Прогнозирование спроса на велопрокат</title>
+  <link rel="stylesheet" href="/assets/top-design.css">
+  <link rel="stylesheet" href="/assets/site.css?v=ops10">
+  <script src="/assets/site.js?v=ops10" defer></script>
 </head>
 <body>
-  <header class="top">
-    <div class="shell top-inner">
-      <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Велопрокат</a>
-      <nav aria-label="Разделы сайта"><a href="#forecast">Прогноз</a><a href="#recommendations">Рекомендации</a><a href="#method">О модели</a></nav>
+  <header class="photo-banner bike-hero">
+    <nav class="container banner-nav" aria-label="Разделы сайта">
+      <a href="/model">О модели</a>
+    </nav>
+    <div class="container bike-hero-content">
+      <h1>Прогнозирование спроса на велопрокат</h1>
+      <p>Посмотрите спрос по часам и сравните, когда пик наступает в разные дни.</p>
     </div>
   </header>
 
-  <main class="shell" id="top">
-    <section class="intro" aria-labelledby="page-title">
-      <h1 id="page-title">Когда понадобятся<br>велосипеды?</h1>
-      <p>Посмотрите спрос по часам и сравните, когда пик наступает в разные дни.</p>
-    </section>
-
+  <main class="container">
     <section class="workspace" id="forecast" aria-labelledby="forecast-title">
       <form class="controls panel" id="controls">
         <h2>Дни наблюдения</h2>
@@ -42,12 +41,20 @@
         </div>
         <label for="day-a">Основной день</label>
         <select id="day-a" disabled></select>
-        <label class="toggle"><input id="compare" type="checkbox" disabled> Сравнить с другим днём</label>
-        <div id="second-day" hidden>
-          <label for="day-b">День для сравнения</label>
-          <p class="day-count">Из всего календаря</p>
-          <select id="day-b" disabled></select>
-        </div>
+        <div class="comparison-days" id="comparison-days"></div>
+        <button class="button secondary day-add" type="button" id="add-day" disabled>+ Добавить день для сравнения</button>
+        <details class="custom-day">
+          <summary>Прогноз на свою дату</summary>
+          <label for="custom-date">Дата прогноза</label>
+          <input id="custom-date" type="date" required>
+          <label for="custom-temperature">Средняя температура, °C</label>
+          <input id="custom-temperature" type="number" step="any" required>
+          <label for="custom-rain">Осадки за день, мм</label>
+          <input id="custom-rain" type="number" step="any" min="0" value="0" required>
+          <p class="day-count">Сайт подберёт день с похожими условиями и рассчитает для него почасовой прогноз.</p>
+          <button type="button" class="button secondary" id="save-day" disabled>Рассчитать и сравнить</button>
+          <p class="day-count" id="custom-status" role="status"></p>
+        </details>
         <fieldset>
           <legend>Демо-примеры</legend>
           <div id="examples" class="examples"></div>
@@ -87,21 +94,26 @@
     </section>
 
     <section class="panel recommendations" id="recommendations" aria-labelledby="recommendations-title">
-      <h2 id="recommendations-title">Рекомендации оператору велопроката</h2>
-      <ul>
-        <li><strong>Подготовьте парк до пика.</strong> По графику определите часы роста спроса. Перед ними проверьте остатки на станциях и пополните точки, где по истории чаще всего не хватает велосипедов.</li>
-        <li><strong>Планируйте обслуживание на тихие часы.</strong> Используйте периоды низкого спроса для ремонта и перемещения велосипедов между станциями.</li>
-        <li><strong>Сверяйте прогноз с фактическим спросом.</strong> Сравните похожие дни по погоде и дню недели. После смены проверьте, где аренда превысила прогноз, и скорректируйте резерв на следующий такой день.</li>
-      </ul>
-    </section>
-
-    <section class="method" id="method" aria-labelledby="method-title">
-      <h2 id="method-title">Как читать прогноз</h2>
-      <p>Модель Bike Rhythm объединяет нейросети, регрессию и CatBoost. Она учитывает погоду и календарь, а для дождливых дней меняет веса моделей. На открытой части Kaggle средняя абсолютная ошибка составила 57,40 аренды за час. В часы закрытия прогноз равен нулю. График показывает число аренд по всей сети. Для расчёта запаса на конкретной станции нужны её остатки, статистика возвратов и длительность поездок.</p>
-      <a href="https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026" target="_blank" rel="noopener">Условия и данные на Kaggle <span aria-hidden="true">↗</span></a>
+      <img class="recommendations-photo" src="/assets/bike-station.webp" alt="Ряд велосипедов на городской станции проката" loading="lazy" decoding="async">
+      <div class="recommendations-content">
+        <h2 id="recommendations-title">Рекомендации оператору велопроката</h2>
+        <div class="recommendations-list">
+          <article>
+            <h3>Пополните станции до пика</h3>
+            <p>Посмотрите, когда начинает расти спрос. К этому часу доставьте велосипеды на станции, где по истории чаще всего пустеют стойки.</p>
+          </article>
+          <article>
+            <h3>Назначьте обслуживание на тихие часы</h3>
+            <p>Запланируйте ремонт и перемещение велосипедов между станциями на часы с низким спросом.</p>
+          </article>
+          <article>
+            <h3>Проверьте, где нужен резерв</h3>
+            <p>После смены сравните реальные аренды с прогнозом. На следующий день с похожей погодой заложите резерв на точках, где спрос оказался выше.</p>
+          </article>
+        </div>
+      </div>
     </section>
   </main>
-  <footer class="shell footer">Учебный проект СГТУ · We didn’t test</footer>
   <template id="summary-template">
     <article class="panel summary-card">
       <h3></h3>

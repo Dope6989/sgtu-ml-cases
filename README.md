@@ -4,12 +4,12 @@
 
 Каждый сервис загружает одну основную модель. В четырёх папках сохранены все 11 финальных вариантов. В таблице приведены результаты на открытой части Kaggle за 12 декабря 2026 года. Для Macro-F1 и ROC-AUC большее значение лучше, для MAE — меньшее.
 
-| Кейс и инструкция | Сервис | Основная модель | Публичный результат | Материалы |
+| Кейс и инструкция | Сайт | Основная модель | Публичный результат | Материалы |
 |---|---|---|---|---|
-| [Заменит ли ИИ человека?](kaggle-ai-jobs/) | [Опросник](https://sgtu-ml-professions.onrender.com/) | Winner Mix | Macro-F1 **0,90511** | [Ноутбук](kaggle-ai-jobs/final/solution.ipynb) · [CSV](kaggle-ai-jobs/final/submission.csv) |
-| [Станет ли игра хитом?](kaggle-games/) | [Сравнение игр](https://sgtu-ml-game-releases.onrender.com/) | Final Game · fint | ROC-AUC **0,88058** | [Ноутбук](kaggle-games/final/solution.ipynb) · [CSV](kaggle-games/final/submission.csv) |
-| [Спрос на велопрокат](kaggle-bikes/) | [Почасовой прогноз](https://sgtu-ml-bike-rentals.onrender.com/) | Bike Rhythm | MAE **57,39542** | [Ноутбук](kaggle-bikes/final/solution.ipynb) · [CSV](kaggle-bikes/final/submission.csv) |
-| [Риск прекращения обучения](sgtu-dropout/) | [Кабинет куратора](https://sgtu-ml-student-support.onrender.com/) | Student Blend | Macro-F1 **0,81827** | [Ноутбук](sgtu-dropout/final/solution.ipynb) · [CSV](sgtu-dropout/final/submission.csv) |
+| [Заменит ли ИИ человека?](kaggle-ai-jobs/) | [Заменит ли ИИ человека?](https://sgtu-ml-professions.onrender.com/) | Winner Mix | Macro-F1 **0,90511** | [Ноутбук](kaggle-ai-jobs/final/solution.ipynb) · [CSV](kaggle-ai-jobs/final/submission.csv) |
+| [Станет ли компьютерная игра хитом?](kaggle-games/) | [Станет ли компьютерная игра хитом?](https://sgtu-ml-game-releases.onrender.com/) | Final Game · fint | ROC-AUC **0,88058** | [Ноутбук](kaggle-games/final/solution.ipynb) · [CSV](kaggle-games/final/submission.csv) |
+| [Прогнозирование спроса на велопрокат](kaggle-bikes/) | [Прогнозирование спроса на велопрокат](https://sgtu-ml-bike-rentals.onrender.com/) | Bike Rhythm | MAE **57,39542** | [Ноутбук](kaggle-bikes/final/solution.ipynb) · [CSV](kaggle-bikes/final/submission.csv) |
+| [Риск прекращения обучения](sgtu-dropout/) | [Поддержка студентов](https://sgtu-ml-student-support.onrender.com/) | Student Blend | Macro-F1 **0,81827** | [Ноутбук](sgtu-dropout/final/solution.ipynb) · [CSV](sgtu-dropout/final/submission.csv) |
 
 ## Локальная демонстрация
 
