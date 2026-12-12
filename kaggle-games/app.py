@@ -1,17 +1,20 @@
 """Pre-release scenario comparison for the Kaggle games case."""
 
 from contextlib import asynccontextmanager
+from hashlib import file_digest
+from html import escape
 from math import isfinite
 from os import getenv
 from pathlib import Path
+from string import Template
 from threading import Lock
 
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 from leaderboard.final import predict as score_games
 from scenarios import EXTRA_AGE_RATINGS, build_form
@@ -34,6 +37,50 @@ class Prediction(BaseModel):
     target: float
 
 
+class ModelLink(BaseModel):
+    label: str
+    url: HttpUrl
+
+
+class ModelMetadata(BaseModel):
+    sha256: str
+    name: str
+    description: str
+    roc_auc: str | None = None
+    links: list[ModelLink] = Field(default_factory=list)
+
+
+def model_metadata(model_path):
+    try:
+        metadata = ModelMetadata.model_validate_json(model_path.with_suffix(".json").read_bytes())
+    except (OSError, ValueError):
+        return None
+    with model_path.open("rb") as model_file:
+        digest = file_digest(model_file, "sha256").hexdigest()
+    return metadata if metadata.sha256 == digest else None
+
+
+def render_product_page(model_path, model_name):
+    metadata = model_metadata(model_path)
+    sources = []
+    if metadata:
+        for link in metadata.links:
+            sources.append(f'<a href="{escape(str(link.url))}">{escape(link.label)}</a>')
+    sources.append('<a href="https://github.com/Dope6989/sgtu-ml-cases/tree/main/kaggle-games/leaderboard">Материалы моделей в репозитории</a>')
+    sources.append('<a href="https://www.kaggle.com/competitions/case3-game/leaderboard">Лидерборд Kaggle</a>')
+    metric = metadata.roc_auc if metadata else None
+    score = f'<strong>{escape(metric)}</strong> · ROC-AUC на публичном лидерборде.' if metric else (
+        "Для загруженной версии результат на Kaggle не указан."
+    )
+    template = Template((SITE / "product.html").read_text(encoding="utf-8"))
+    return template.substitute(
+        model_name=escape(metadata.name if metadata else model_name),
+        model_description=escape(metadata.description if metadata else "Описание для загруженной версии пока не добавлено."),
+        model_score=score,
+        model_links="\n          ".join(sources),
+    )
+
+
 @asynccontextmanager
 async def lifespan(app):
     model_path = ROOT / Path(getenv("GAMES_MODEL_PATH") or DEFAULT_MODEL_PATH)
@@ -42,6 +89,7 @@ async def lifespan(app):
         bundle["input_columns"] = bundle["base"]["input_columns"]
         bundle["name"] = "game-" + bundle["best"]
     app.state.bundle = bundle
+    app.state.product_html = render_product_page(model_path, bundle["name"])
     app.state.form = build_form(bundle["input_columns"])
     # v7 sets native library thread limits around prediction, so keep those calls sequential.
     app.state.prediction_lock = Lock()
@@ -57,9 +105,9 @@ def home():
     return FileResponse(SITE / "index.html")
 
 
-@app.get("/product", include_in_schema=False)
-def product_page():
-    return FileResponse(SITE / "product.html")
+@app.get("/product", response_class=HTMLResponse, include_in_schema=False)
+def product_page(request: Request):
+    return HTMLResponse(request.app.state.product_html, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/form", include_in_schema=False)

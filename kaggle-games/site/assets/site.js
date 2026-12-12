@@ -335,7 +335,7 @@ function renderScores(profiles, predictions) {
       : `Выше оценка у игр ${leaders.map(({ name }) => `«${name}»`).join(", ")}`;
   byId("difference").textContent = `Разница в баллах · ${scoreFormat.format(spread)}`;
   byId("verdict").hidden = false;
-  status.textContent = `Модель: ${catalog.model}`;
+  status.textContent = "";
   board.classList.remove("stale");
   renderChanges(profiles);
 }

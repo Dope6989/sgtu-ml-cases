@@ -1,0 +1,16 @@
+{
+  "sha256": "bf6f9da9ff359b470da16115c53efe33eda7e71dd910c69bbc79c11cf5f76a57",
+  "name": "Ансамбль v7",
+  "roc_auc": "0,87476",
+  "description": "Ансамбль объединяет 25 логистических регрессий. Вспомогательные модели градиентного бустинга оценивают пропущенные значения списка желаемого и просмотров трейлера. Итоговый балл рассчитывается из среднего логита отдельных моделей.",
+  "links": [
+    {
+      "label": "Код ансамбля",
+      "url": "https://github.com/Dope6989/sgtu-ml-cases/blob/8d7ffc77882d4b8cefb4fe6da404db4a385e14bc/kaggle-games/leaderboard/v7.py"
+    },
+    {
+      "label": "Прогнозы для Kaggle",
+      "url": "https://github.com/Dope6989/sgtu-ml-cases/blob/8d7ffc77882d4b8cefb4fe6da404db4a385e14bc/kaggle-games/leaderboard/submission10.csv"
+    }
+  ]
+}

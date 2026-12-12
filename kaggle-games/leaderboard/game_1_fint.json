@@ -1,0 +1,20 @@
+{
+  "sha256": "b3d12c189a150d61536d57b8a122c9760577edc1a91e25f540fbacf1098c6cfe",
+  "name": "Final Game",
+  "roc_auc": "0,88058",
+  "description": "Базовый прогноз объединяет 25 логистических регрессий. Градиентный бустинг учитывает сочетания дорелизных признаков. Если нет данных о списке желаемого или просмотрах трейлера, модель проверяет несколько возможных значений и учитывает разброс прогнозов.",
+  "links": [
+    {
+      "label": "Код ансамбля",
+      "url": "https://github.com/Dope6989/sgtu-ml-cases/blob/8d7ffc77882d4b8cefb4fe6da404db4a385e14bc/kaggle-games/leaderboard/final.py"
+    },
+    {
+      "label": "Ноутбук Final Game",
+      "url": "https://github.com/Dope6989/sgtu-ml-cases/blob/8d7ffc77882d4b8cefb4fe6da404db4a385e14bc/kaggle-games/leaderboard/final-game.ipynb"
+    },
+    {
+      "label": "Прогнозы для Kaggle",
+      "url": "https://github.com/Dope6989/sgtu-ml-cases/blob/8d7ffc77882d4b8cefb4fe6da404db4a385e14bc/kaggle-games/leaderboard/game_1_fint.csv"
+    }
+  ]
+}
