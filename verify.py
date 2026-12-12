@@ -7,6 +7,13 @@ from pathlib import Path
 from html.parser import HTMLParser
 
 ROOT = Path(__file__).resolve().parent
+# Keep the original CLI identifiers independent of directory names.
+CASE_DIRS = {
+    "kaggle-ai-jobs": "Заменит ли ИИ человека",
+    "kaggle-games": "Станет ли компьютерная игра хитом",
+    "kaggle-bikes": "Прогнозирование спроса на велопрокат",
+    "sgtu-dropout": "Кто вылетит из вуза",
+}
 MODELS = {
     "kaggle-ai-jobs": "winner_mix",
     "kaggle-bikes": "bike_rhythm",
@@ -27,7 +34,7 @@ class Assets(HTMLParser):
 
 
 def exercise(case):
-    sys.path.insert(0, str(ROOT / case))
+    sys.path.insert(0, str(ROOT / CASE_DIRS[case]))
     from fastapi.testclient import TestClient
     from app import app
 

@@ -6,7 +6,7 @@
 
 ## Запуск
 
-В активном окружении Python 3.12 из папки `kaggle-ai-jobs` выполните
+В активном окружении Python 3.12 из папки `Заменит ли ИИ человека` выполните
 
 ```bash
 python -m pip install -r requirements-site.txt

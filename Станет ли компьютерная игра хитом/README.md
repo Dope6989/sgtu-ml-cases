@@ -6,7 +6,7 @@
 
 ## Запуск
 
-В активном окружении Python 3.12 из папки `kaggle-games` выполните
+В активном окружении Python 3.12 из папки `Станет ли компьютерная игра хитом` выполните
 
 ```bash
 python -m pip install -r requirements-site.txt

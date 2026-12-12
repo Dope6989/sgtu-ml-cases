@@ -6,17 +6,17 @@ Kaggle: команда We didn't test
 
 | Кейс и инструкция | Сайт | Основная модель | Публичный результат | Материалы |
 |---|---|---|---|---|
-| [Заменит ли ИИ человека?](kaggle-ai-jobs/) | [Ссылка](https://sgtu-ml-professions.onrender.com/) | Winner Mix | Macro-F1 **0,90511** | [Ноутбук](kaggle-ai-jobs/final/solution.ipynb) · [CSV](kaggle-ai-jobs/final/submission.csv) |
-| [Станет ли компьютерная игра хитом?](kaggle-games/) | [Ссылка](https://sgtu-ml-game-releases.onrender.com/) | Final Game · fint | ROC-AUC **0,88058** | [Ноутбук](kaggle-games/final/solution.ipynb) · [CSV](kaggle-games/final/submission.csv) |
-| [Прогнозирование спроса на велопрокат](kaggle-bikes/) | [Ссылка](https://sgtu-ml-bike-rentals.onrender.com/) | Bike Rhythm | MAE **57,39542** | [Ноутбук](kaggle-bikes/final/solution.ipynb) · [CSV](kaggle-bikes/final/submission.csv) |
-| [Кто вылетит из вуза?](sgtu-dropout/) | [Ссылка](https://sgtu-ml-student-support.onrender.com/) | Student Blend | Macro-F1 **0,81827** | [Ноутбук](sgtu-dropout/final/solution.ipynb) · [CSV](sgtu-dropout/final/submission.csv) |
+| [Заменит ли ИИ человека?](Заменит%20ли%20ИИ%20человека/) | [Ссылка](https://sgtu-ml-professions.onrender.com/) | Winner Mix | Macro-F1 **0,90511** | [Ноутбук](Заменит%20ли%20ИИ%20человека/final/solution.ipynb) · [CSV](Заменит%20ли%20ИИ%20человека/final/submission.csv) |
+| [Станет ли компьютерная игра хитом?](Станет%20ли%20компьютерная%20игра%20хитом/) | [Ссылка](https://sgtu-ml-game-releases.onrender.com/) | Final Game · fint | ROC-AUC **0,88058** | [Ноутбук](Станет%20ли%20компьютерная%20игра%20хитом/final/solution.ipynb) · [CSV](Станет%20ли%20компьютерная%20игра%20хитом/final/submission.csv) |
+| [Прогнозирование спроса на велопрокат](Прогнозирование%20спроса%20на%20велопрокат/) | [Ссылка](https://sgtu-ml-bike-rentals.onrender.com/) | Bike Rhythm | MAE **57,39542** | [Ноутбук](Прогнозирование%20спроса%20на%20велопрокат/final/solution.ipynb) · [CSV](Прогнозирование%20спроса%20на%20велопрокат/final/submission.csv) |
+| [Кто вылетит из вуза?](Кто%20вылетит%20из%20вуза/) | [Ссылка](https://sgtu-ml-student-support.onrender.com/) | Student Blend | Macro-F1 **0,81827** | [Ноутбук](Кто%20вылетит%20из%20вуза/final/solution.ipynb) · [CSV](Кто%20вылетит%20из%20вуза/final/submission.csv) |
 
 ## Локальная демонстрация
 
-Установите Python 3.12. Из корня репозитория выполните команды ниже. Вместо `kaggle-games` можно выбрать любую папку из таблицы. Для запуска сервиса все данные и веса уже подготовлены.
+Установите Python 3.12. Из корня репозитория выполните команды ниже. Вместо `Станет ли компьютерная игра хитом` можно выбрать любую папку из таблицы. Для запуска сервиса все данные и веса уже подготовлены.
 
 ```bash
-cd kaggle-games
+cd "Станет ли компьютерная игра хитом"
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-site.txt
@@ -36,7 +36,7 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8000
 Для проверки четырёх приложений без конкурсных CSV выполните из корня проекта в чистом окружении Python 3.12
 
 ```bash
-python -m pip install -r kaggle-ai-jobs/requirements.txt -r kaggle-games/requirements.txt -r kaggle-bikes/requirements.txt -r sgtu-dropout/requirements.txt
+python -m pip install -r "Заменит ли ИИ человека/requirements.txt" -r "Станет ли компьютерная игра хитом/requirements.txt" -r "Прогнозирование спроса на велопрокат/requirements.txt" -r "Кто вылетит из вуза/requirements.txt"
 python verify.py
 ```
 

@@ -6,15 +6,15 @@
   "links": [
     {
       "label": "Код ансамбля",
-      "url": "https://github.com/Dope6989/sgtu-ml-cases/blob/main/kaggle-games/final/inference.py"
+      "url": "https://github.com/Dope6989/sgtu-ml-cases/blob/main/Станет%20ли%20компьютерная%20игра%20хитом/final/inference.py"
     },
     {
       "label": "Ноутбук Final Game",
-      "url": "https://github.com/Dope6989/sgtu-ml-cases/blob/main/kaggle-games/final/solution.ipynb"
+      "url": "https://github.com/Dope6989/sgtu-ml-cases/blob/main/Станет%20ли%20компьютерная%20игра%20хитом/final/solution.ipynb"
     },
     {
       "label": "Прогнозы для Kaggle",
-      "url": "https://github.com/Dope6989/sgtu-ml-cases/blob/main/kaggle-games/final/submission.csv"
+      "url": "https://github.com/Dope6989/sgtu-ml-cases/blob/main/Станет%20ли%20компьютерная%20игра%20хитом/final/submission.csv"
     }
   ]
 }
