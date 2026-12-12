@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f5fa">
+  <title>О модели · Кто вылетит из вуза?</title>
+  <link rel="stylesheet" href="/assets/top-design.css">
+  <link rel="stylesheet" href="/assets/site.css?v=model22">
+</head>
+<body>
+  <header class="photo-banner student-hero model-hero" aria-labelledby="model-title">
+    <nav class="container banner-nav" aria-label="Разделы сайта">
+      <a href="/">← На главную</a>
+    </nav>
+    <div class="container student-hero-content">
+      <h1 id="model-title">О модели</h1>
+      <p>Student Blend оценивает риск прекращения обучения по данным конца первого семестра.</p>
+    </div>
+  </header>
+  <main class="container">
+    <div class="student-model">
+      <section class="panel" aria-labelledby="data-title">
+        <h2 id="data-title">Какие данные учитываются</h2>
+        <p>Модель использует 19 признаков, известных к концу первого семестра. Среди них посещаемость, средний балл, выполнение учебного плана, учебная нагрузка, стипендия и просрочка оплаты. Идентификатор анкеты в прогнозе не используется.</p>
+        <p>В конкурсной выборке 22% анкет относятся к классу 1. В этом классе студент прекратил обучение до выпуска.</p>
+      </section>
+      <section class="panel" aria-labelledby="blend-title">
+        <h2 id="blend-title">Как устроен Student Blend</h2>
+        <p>Половину итоговой оценки даёт нейросеть с двумя скрытыми слоями на 32 и 12 нейронов. Вторую половину дают три регуляризованные логистические модели. Две обучались по ошибке Брайера, одна — по логарифмической функции потерь.</p>
+        <p>Для локальной проверки данные делили на шесть частей, сохраняя доли классов. Проверку повторили дважды для нейросети и пять раз для логистических моделей.</p>
+      </section>
+      <section class="panel" aria-labelledby="quality-title">
+        <h2 id="quality-title">Качество модели</h2>
+        <dl class="model-metrics">
+          <div><dt>Macro-F1 на открытой части Kaggle</dt><dd>0,81827</dd></div>
+          <div><dt>Macro-F1 на локальной проверке</dt><dd>0,85069</dd></div>
+          <div><dt>Полнота класса риска на локальной проверке</dt><dd>76,37%</dd></div>
+        </dl>
+        <p>Macro-F1 даёт одинаковый вес качеству обоих классов. На локальной проверке модель нашла 1 613 из 2 112 студентов группы риска, пропустила 499 и ошибочно отнесла к группе риска ещё 482.</p>
+        <p>Вторая конкурсная версия использует только нейросеть и получила 0,81749 на открытой части Kaggle.</p>
+      </section>
+      <section class="panel" aria-labelledby="score-title">
+        <h2 id="score-title">Что означает прогноз</h2>
+        <p>При оценке от 42,5% модель относит анкету к классу 1. При меньшей оценке она присваивает класс 0.</p>
+        <p>Прогноз помогает куратору начать разговор о поддержке. Модель обучена на синтетических данных. Для решений об отчислении реальных студентов эти данные непригодны.</p>
+      </section>
+      <section class="panel model-sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Материалы модели</h2>
+        <p><a class="text-link" href="https://github.com/Dope6989/sgtu-ml-cases/tree/main/sgtu-dropout/final">Код, ноутбук и результаты локальной проверки</a></p>
+        <p><a class="text-link" href="https://www.kaggle.com/competitions/sgtu-student-dropout-2026/data">Данные конкурса</a> · <a class="text-link" href="https://www.kaggle.com/competitions/sgtu-student-dropout-2026/leaderboard">Таблица результатов Kaggle</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><a href="https://www.pexels.com/photo/multiethnic-students-doing-research-together-in-library-5940827/">Фото студентов · Kampus Production, Pexels</a></span>
+      <span><a href="https://commons.wikimedia.org/wiki/File:Здание_СГТУ.jpg">Фото корпуса на главной · Irina Kashtanova</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ru">CC BY-SA 4.0</a> · Кадрировано для сайта</span>
+    </div>
+  </footer>
+</body>
+</html>

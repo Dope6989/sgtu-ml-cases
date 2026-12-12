@@ -4,53 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2f5fa">
-  <title>Поддержка студентов</title>
-  <link rel="stylesheet" href="/assets/site.css">
-  <script src="/assets/site.js" defer></script>
+  <title>Кто вылетит из вуза?</title>
+  <link rel="stylesheet" href="/assets/top-design.css">
+  <link rel="stylesheet" href="/assets/site.css?v=students8">
+  <script src="/assets/site.js?v=add14" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#profiles">К демопрофилям</a>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true"><i></i></span>
-        <span><strong>СГТУ</strong><small>Кабинет куратора</small></span>
-      </a>
-      <nav aria-label="Разделы сайта">
-        <a href="#profiles">Демопрофили</a>
-        <a href="#routes">Маршруты поддержки</a>
-        <a href="#about">О модели</a>
-      </nav>
-      <span class="demo-label"><i aria-hidden="true"></i> Учебная демонстрация</span>
+  <a class="skip-link" href="#profiles">К профилям студентов</a>
+  <header class="photo-banner student-hero" aria-labelledby="page-title">
+    <nav class="container banner-nav" aria-label="Разделы сайта">
+      <a href="/model">О модели</a>
+    </nav>
+    <div class="container student-hero-content">
+      <h1 id="page-title">Кто вылетит из вуза?</h1>
+      <p>Прогноз риска прекращения обучения по данным на конец первого семестра.</p>
     </div>
   </header>
 
-  <main class="container" id="top">
-    <section class="hero" aria-labelledby="page-title">
-      <img class="hero-image" src="/assets/campus.webp" alt="" width="1440" height="960" fetchpriority="high">
-      <div class="hero-content">
-        <p class="eyebrow"><span aria-hidden="true"></span> Кейс СГТУ · Первый семестр</p>
-        <h1 id="page-title">Поддержка<br>студентов</h1>
-        <p class="hero-description">Университетская служба поддержки хочет вовремя замечать трудности студентов. Оценка риска поможет предложить помощь тем, кто может прекратить обучение.</p>
-      </div>
-    </section>
-
+  <main class="container">
     <section class="dashboard" id="profiles" aria-label="Демопрофили и оценка риска">
       <aside class="panel profile-list" aria-labelledby="profiles-title">
-        <h2 id="profiles-title">Демопрофили</h2>
-        <p class="muted list-description">Синтетические анкеты</p>
-        <div class="profile-buttons" role="group" aria-label="Выбрать демопрофиль">
-          <button type="button" class="profile-button" data-profile="support" aria-pressed="true" disabled>
-            <span class="avatar avatar-blue" aria-hidden="true">МС</span>
-            <span class="profile-button-copy"><strong>Мария Соколова</strong><small>Трудности в семестре</small></span>
-            <span class="profile-arrow" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="profile-button" data-profile="regular" aria-pressed="false" disabled>
-            <span class="avatar avatar-teal" aria-hidden="true">АВ</span>
-            <span class="profile-button-copy"><strong>Анна Волкова</strong><small>Стабильный семестр</small></span>
-            <span class="profile-arrow" aria-hidden="true">›</span>
-          </button>
-        </div>
+        <h2 id="profiles-title">Студенты</h2>
+        <div class="profile-buttons" id="profile-buttons" role="group" aria-label="Выбрать студента"></div>
+        <button type="button" class="button add-student" id="add-student" disabled>+ Добавить студента</button>
       </aside>
 
       <section class="panel profile-panel" aria-labelledby="student-name">
@@ -59,11 +35,15 @@
             <span class="avatar avatar-blue student-avatar" id="student-avatar" aria-hidden="true">МС</span>
             <div>
               <h2 id="student-name">Мария Соколова</h2>
-              <p class="muted" id="student-program">Компьютерные науки · 1-й семестр</p>
+              <p class="muted" id="student-program">ИнПИТ · ПИНФ · 1-й семестр</p>
             </div>
           </div>
-          <a class="text-link profile-form-link" id="form-link" href="#parameters">Все данные <span aria-hidden="true">↗</span></a>
+          <div class="profile-actions">
+            <a class="text-link profile-form-link" id="form-link" href="#parameters">Все данные <span aria-hidden="true">↗</span></a>
+            <button type="button" class="text-link delete-student" id="delete-student" hidden>Удалить студента</button>
+          </div>
         </div>
+        <p class="form-message" id="student-list-message" role="status" hidden></p>
         <dl class="metrics">
           <div class="metric">
             <dt>Посещаемость</dt>
@@ -74,14 +54,24 @@
             <dd><span id="gpa">—</span><span class="metric-track" aria-hidden="true"><span id="gpa-bar"></span></span></dd>
           </div>
           <div class="metric">
-            <dt>Сданные кредиты</dt>
+            <dt>Выполнение учебного плана</dt>
             <dd><span id="credits">—</span><span class="metric-track" aria-hidden="true"><span id="credits-bar"></span></span></dd>
           </div>
         </dl>
-        <dl class="context" aria-label="Обстоятельства студента">
-          <div><dt>Просрочка оплаты</dt><dd id="debt">—</dd></div>
-          <div><dt>Индекс стресса</dt><dd id="stress">—</dd></div>
-        </dl>
+        <section class="student-details" aria-labelledby="student-details-title">
+          <h3 id="student-details-title">Обучение и нагрузка</h3>
+          <dl class="context">
+            <div><dt>Возраст при поступлении</dt><dd id="student-age">—</dd></div>
+            <div><dt>Вступительный балл</dt><dd id="student-admission">—</dd></div>
+            <div><dt>Самостоятельная учёба</dt><dd id="student-study">—</dd></div>
+            <div><dt>Оплачиваемая работа</dt><dd id="student-work">—</dd></div>
+            <div><dt>Расстояние до вуза</dt><dd id="student-commute">—</dd></div>
+            <div hidden><dt>Предыдущее образование</dt><dd id="student-education"></dd></div>
+            <div><dt>Стипендия</dt><dd id="student-scholarship">—</dd></div>
+            <div><dt>Просрочка оплаты</dt><dd id="debt">—</dd></div>
+            <div><dt>Индекс стресса</dt><dd id="stress">—</dd></div>
+          </dl>
+        </section>
       </section>
 
       <section class="panel risk-panel" id="risk-panel" aria-labelledby="risk-title">
@@ -90,63 +80,23 @@
         <div class="risk-result" id="risk-result" aria-live="polite" aria-atomic="true" aria-busy="true">
           <div class="risk-value"><strong id="risk-score">—</strong><span class="risk-status" id="risk-status" hidden></span></div>
           <div class="risk-track" id="risk-meter" role="meter" aria-label="Оценка риска в процентах" aria-valuemin="0" aria-valuemax="100" hidden>
-            <span id="risk-bar"></span><i id="risk-marker" aria-hidden="true"></i>
+            <span id="risk-bar"></span>
           </div>
-          <p class="threshold muted" id="risk-threshold" hidden></p>
           <p class="risk-message" id="risk-message">Загружаем оценку…</p>
         </div>
+        <a class="button primary support-jump" href="#routes" id="support-jump">Что делать дальше? <span aria-hidden="true">↓</span></a>
         <button type="button" class="text-link retry" id="retry" hidden>Повторить расчёт <span aria-hidden="true">↻</span></button>
       </section>
     </section>
 
-    <section class="routes" id="routes" aria-labelledby="routes-title">
-      <div class="section-heading">
-        <h2 id="routes-title">Маршруты поддержки</h2>
-        <p>Выберите тему для первой беседы. Все маршруты доступны для обоих профилей.</p>
-      </div>
-      <div class="route-grid" role="group" aria-label="Выбрать тему для разговора">
-        <button type="button" class="route-card" data-route="study" aria-pressed="false" aria-controls="conversation">
-          <span class="route-icon icon-study" aria-hidden="true"><i></i></span>
-          <span class="route-copy"><strong>Учебная консультация</strong><small>Разобрать задолженности и договориться о плане пересдач.</small></span>
-          <span class="route-arrow" aria-hidden="true">↗</span>
-        </button>
-        <button type="button" class="route-card" data-route="payment" aria-pressed="false" aria-controls="conversation">
-          <span class="route-icon icon-payment" aria-hidden="true"><i>₽</i></span>
-          <span class="route-copy"><strong>Помощь с оплатой</strong><small>Обсудить рассрочку, стипендии и материальную помощь.</small></span>
-          <span class="route-arrow" aria-hidden="true">↗</span>
-        </button>
-        <button type="button" class="route-card" data-route="wellbeing" aria-pressed="false" aria-controls="conversation">
-          <span class="route-icon icon-wellbeing" aria-hidden="true"><i></i></span>
-          <span class="route-copy"><strong>Служба поддержки студентов</strong><small>Предложить конфиденциальную консультацию и помощь с обращением.</small></span>
-          <span class="route-arrow" aria-hidden="true">↗</span>
-        </button>
-      </div>
-      <div class="conversation" id="conversation" aria-live="polite" hidden>
-        <div><h3 id="conversation-title"></h3><p id="conversation-prompt"></p></div>
-        <div><h3>Следующий шаг</h3><p id="conversation-next"></p></div>
-      </div>
-      <form class="panel support-plan" id="support-plan" aria-labelledby="plan-title" hidden>
-        <h3 id="plan-title">План по демопрофилю</h3>
-        <p>Отметьте этап и дату следующего контакта для выбранного маршрута. План хранится в этом браузере.</p>
-        <div class="support-plan-fields">
-          <label for="plan-status">Этап
-            <select id="plan-status">
-              <option value="planned">Запланировано</option>
-              <option value="completed">Консультация проведена</option>
-              <option value="follow-up">Нужна повторная встреча</option>
-            </select>
-          </label>
-          <label for="plan-date">Дата контакта <input type="date" id="plan-date"></label>
-          <button type="submit" class="primary-button">Сохранить этап</button>
-        </div>
-        <p id="plan-message" role="status" hidden></p>
-      </form>
-    </section>
-
     <details class="parameters panel" id="parameters">
-      <summary>Все данные анкеты <span class="chevron" aria-hidden="true"></span></summary>
+      <summary><span id="parameters-title">Анкета студента</span> <span class="chevron" aria-hidden="true"></span></summary>
       <form id="profile-form">
-        <p class="muted">Измените значения синтетического профиля, чтобы проверить, как меняется оценка.</p>
+        <p class="muted" id="form-intro">Измените значения профиля, чтобы проверить, как меняется оценка.</p>
+        <label class="student-name-field" id="student-name-field" hidden>
+          Имя или псевдоним
+          <input id="new-student-name" maxlength="80" autocomplete="off" disabled>
+        </label>
         <div id="form-fields"></div>
         <div class="form-actions">
           <button class="primary-button" type="submit" id="calculate" disabled>Обновить оценку</button>
@@ -156,19 +106,29 @@
       </form>
     </details>
 
-    <details class="about" id="about">
-      <summary>Как читать оценку <span class="chevron" aria-hidden="true"></span></summary>
-      <p>Модель Student Blend объединяет прогноз нейросети и трёх логистических моделей. Она оценивает риск по 19 признакам из синтетических данных конкурса. Порог группы риска составляет 42,5%. На открытой части Kaggle модель получила Macro-F1 0,81827. Куратор и студент вместе выбирают, нужна ли помощь и какой формат им подходит.</p>
-      <a class="text-link" href="https://www.kaggle.com/competitions/sgtu-student-dropout-2026/" target="_blank" rel="noopener">Условия кейса на Kaggle <span aria-hidden="true">↗</span></a>
-    </details>
+    <section class="routes" id="routes" aria-labelledby="routes-title">
+      <div class="section-heading">
+        <h2 id="routes-title" tabindex="-1">Три меры поддержки студентов</h2>
+        <p>Пригласите студента на личную встречу и спросите, что мешает учиться. Вместе выберите подходящую меру и договоритесь, когда обсудите результат.</p>
+      </div>
+      <div class="route-grid">
+        <article class="route-card">
+          <img class="route-photo" src="/assets/support-study.jpg" alt="" loading="lazy" decoding="async">
+          <span class="route-copy"><strong>Помочь наверстать учёбу</strong><small>Составить короткий план пересдач и организовать консультацию по самому трудному предмету.</small></span>
+        </article>
+        <article class="route-card">
+          <img class="route-photo" src="/assets/support-payment.jpg" alt="" loading="lazy" decoding="async">
+          <span class="route-copy"><strong>Помочь с финансовыми трудностями</strong><small>Уточнить, какие варианты материальной помощи или рассрочки доступны студенту, и помочь подать заявление.</small></span>
+        </article>
+        <article class="route-card">
+          <img class="route-photo" src="/assets/support-conversation.jpg" alt="" loading="lazy" decoding="async">
+          <span class="route-copy"><strong>Организовать встречу со службой поддержки</strong><small>Предложить конфиденциальную консультацию, если учёбе мешают стресс, перегрузка или личные обстоятельства.</small></span>
+        </article>
+      </div>
+    </section>
+
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>Учебный проект СГТУ <span aria-hidden="true">·</span> We didn’t test</span>
-      <span><a href="https://commons.wikimedia.org/wiki/File:Здание_СГТУ.jpg">Фото корпуса № 1 · Irina Kashtanova</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ru">CC BY-SA 4.0</a> · Кадрировано для сайта</span>
-    </div>
-  </footer>
   <noscript><p class="container">Для просмотра демопрофилей и расчёта риска включите JavaScript.</p></noscript>
 </body>
 </html>

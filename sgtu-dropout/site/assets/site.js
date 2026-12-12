@@ -1,7 +1,7 @@
 const groups = [
   ["Первый семестр", {
     sem1_gpa: "Средний балл первого семестра",
-    sem1_credits_passed_pct: "Сданные кредиты, %",
+    sem1_credits_passed_pct: "Выполнение учебного плана, %",
     attendance_pct: "Посещаемость, %",
     study_hours_week: "Самостоятельная учёба, ч/нед.",
     lms_logins_week: "Входы в систему обучения, раз/нед.",
@@ -20,7 +20,7 @@ const groups = [
     stress_index: "Индекс стресса",
     commute_km: "Расстояние до вуза, км",
     part_time_job_hours: "Оплачиваемая работа, ч/нед.",
-    financial_aid_usd_k: "Финансовая помощь, тыс. USD",
+    financial_aid_usd_k: "Финансовая помощь, ₽",
     scholarship: "Стипендия",
     tuition_debt: "Просрочка оплаты"
   }]
@@ -29,7 +29,7 @@ const groups = [
 const labels = Object.assign({}, ...groups.map(([, fields]) => fields));
 const binaryFields = new Set(["international", "first_generation", "scholarship", "tuition_debt"]);
 const localizedCategories = {
-  gender: { Female: "Женский", Male: "Мужской", "Non-binary": "Небинарный" },
+  gender: { Female: "Женский", Male: "Мужской" },
   program: {
     "Arts & Humanities": "Искусство и гуманитарные науки",
     Business: "Бизнес",
@@ -42,6 +42,33 @@ const localizedCategories = {
   }
 };
 
+const instituteLabels = {
+  "ИнПИТ": "ИнПИТ — Институт прикладных информационных технологий и коммуникаций",
+  "ИММТ": "ИММТ — Институт машиностроения, материаловедения и транспорта",
+  "СЭИ": "СЭИ — Социально-экономический институт",
+};
+
+const institutes = {
+  "ИнПИТ": {
+    "ПИНФ — Прикладная информатика": "Computer Science",
+    "ПИНЖ — Программная инженерия": "Computer Science",
+    "ИФСТ — Информационные системы и технологии": "Computer Science",
+    "ИВЧТ — Информатика и вычислительная техника": "Computer Science",
+    "РКЛМ — Реклама и связи с общественностью": "Arts & Humanities",
+  },
+  "ИММТ": {
+    "МНСТ — Машиностроение": "Engineering",
+    "МХРТ — Мехатроника и робототехника": "Engineering",
+    "ТТПР — Технология транспортных процессов": "Engineering",
+  },
+  "СЭИ": {
+    "МЕНЖ — Менеджмент": "Business",
+    "Экономика": "Business",
+    "Психология": "Education",
+    "ЭБЗ — Экономическая безопасность": "Law",
+  },
+};
+
 const regular = {
   program: "Computer Science", age_at_enrollment: 19, gender: "Female",
   high_school_gpa: 3.2, admission_score: 78, international: 0, first_generation: 0,
@@ -51,36 +78,39 @@ const regular = {
 };
 const profiles = {
   support: {
-    name: "Мария Соколова", initials: "МС", avatar: "avatar-blue",
+    name: "Мария Соколова", initials: "МС", avatar: "avatar-blue", subtitle: "ИнПИТ · ПИНФ",
     values: {
       ...regular, scholarship: 0, sem1_gpa: 1.25, sem1_credits_passed_pct: 48, attendance_pct: 57,
       study_hours_week: 3, stress_index: 8, part_time_job_hours: 24, tuition_debt: 1
     }
   },
-  regular: { name: "Анна Волкова", initials: "АВ", avatar: "avatar-teal", values: regular }
-};
-
-const conversations = {
-  study: {
-    title: "Начало учебной консультации",
-    prompt: "«Как прошёл семестр? Есть ли предмет, с которым сейчас труднее всего?»",
-    next: "Вместе выберите один предмет и уточните сроки пересдачи или возможность встречи с тьютором."
+  regular: { name: "Анна Волкова", initials: "АВ", avatar: "avatar-teal", subtitle: "ИнПИТ · ПИНЖ", values: regular },
+  engineering: {
+    name: "Артём Орлов", initials: "АО", avatar: "avatar-blue", subtitle: "ИММТ · МНСТ",
+    values: { ...regular, program: "Engineering", gender: "Male", sem1_gpa: 2.2, attendance_pct: 72, sem1_credits_passed_pct: 65, commute_km: 23, stress_index: 7 }
   },
-  payment: {
-    title: "Начало разговора об оплате",
-    prompt: "«Удобно ли тебе сейчас поговорить об оплате? Если хочешь, можем вместе узнать, какие есть варианты.»",
-    next: "С согласия студента уточните условия рассрочки или материальной помощи у специалистов вуза."
+  business: {
+    name: "Полина Смирнова", initials: "ПС", avatar: "avatar-teal", subtitle: "СЭИ · МЕНЖ",
+    values: { ...regular, program: "Business", scholarship: 0, part_time_job_hours: 16, stress_index: 6, sem1_gpa: 2.15, attendance_pct: 73, sem1_credits_passed_pct: 66 }
   },
-  wellbeing: {
-    title: "Начало разговора о поддержке",
-    prompt: "«Какая поддержка сейчас была бы для тебя полезна? Хочешь, я помогу связаться со службой поддержки студентов?»",
-    next: "Уточните, какой формат консультации удобен студенту, и договоритесь о повторной встрече."
+  education: {
+    name: "Елена Морозова", initials: "ЕМ", avatar: "avatar-blue", subtitle: "СЭИ · Психология",
+    values: { ...regular, program: "Education", first_generation: 1, sem1_gpa: 1.9, sem1_credits_passed_pct: 56, attendance_pct: 65, stress_index: 7 }
+  },
+  law: {
+    name: "Даниил Козлов", initials: "ДК", avatar: "avatar-teal", subtitle: "СЭИ · ЭБЗ",
+    values: { ...regular, program: "Law", gender: "Male", tuition_debt: 1, stress_index: 7, sem1_gpa: 1.9, sem1_credits_passed_pct: 55, attendance_pct: 65 }
   }
 };
 
 const byId = id => document.getElementById(id);
-const profileButtons = [...document.querySelectorAll("[data-profile]")];
-const routeButtons = [...document.querySelectorAll("[data-route]")];
+const profileList = byId("profile-buttons");
+const addStudent = byId("add-student");
+const deleteStudent = byId("delete-student");
+const studentNameField = byId("student-name-field");
+const studentNameInput = byId("new-student-name");
+const studentStorageKey = "sgtu-custom-students";
+const RUB_PER_THOUSAND_USD = 90_000;
 const form = byId("profile-form");
 const formMessage = byId("form-message");
 const calculate = byId("calculate");
@@ -90,13 +120,8 @@ const riskResult = byId("risk-result");
 const riskScore = byId("risk-score");
 const riskStatus = byId("risk-status");
 const riskMeter = byId("risk-meter");
-const riskThreshold = byId("risk-threshold");
 const riskMessage = byId("risk-message");
 const retry = byId("retry");
-const planForm = byId("support-plan");
-const planStatus = byId("plan-status");
-const planDate = byId("plan-date");
-const planMessage = byId("plan-message");
 const planStorageKey = "sgtu-demo-support-plans";
 const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 
@@ -105,38 +130,14 @@ let displayedValues = profiles[activeProfile].values;
 let pendingPrediction;
 let formReady = false;
 let formUnavailable = false;
-const chosenRoutes = {};
-const routeBadges = new Map(routeButtons.map((button) => {
-  const badge = document.createElement("small");
-  badge.className = "route-status";
-  button.querySelector(".route-copy").append(badge);
-  return [button.dataset.route, badge];
-}));
-let plans = readPlans();
-
+let creatingStudent = false;
+let modelPrograms = new Set();
 function readPlans() {
   try {
     const saved = JSON.parse(localStorage.getItem(planStorageKey) ?? "{}");
     return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
   } catch {
     return {};
-  }
-}
-
-function showPlanMessage(message = "") {
-  planMessage.textContent = message;
-  planMessage.hidden = !message;
-}
-
-function planKey(route) {
-  return `${activeProfile}/${route}`;
-}
-
-function renderPlanBadges() {
-  for (const [route, badge] of routeBadges) {
-    const status = plans[planKey(route)]?.status;
-    badge.textContent = [...planStatus.options].find((option) => option.value === status)?.textContent ?? "";
-    badge.hidden = !badge.textContent;
   }
 }
 
@@ -150,6 +151,11 @@ function renderMetric(id, value, max, unit) {
   const suffix = document.createElement("span");
   suffix.className = "unit";
   suffix.textContent = unit;
+  if (value == null) {
+    byId(id).textContent = "—";
+    byId(id + "-bar").style.width = "0%";
+    return;
+  }
   byId(id).replaceChildren(number.format(value), suffix);
   byId(id + "-bar").style.width = (value / max * 100) + "%";
 }
@@ -160,50 +166,155 @@ function renderProfile(values) {
   photo.textContent = initials;
   photo.className = "avatar student-avatar " + avatar;
   byId("student-name").textContent = name;
-  const program = localizedCategories.program[values.program] ?? values.program;
-  byId("student-program").textContent = program + " · 1-й семестр";
+  const program = profiles[activeProfile].subtitle === "Мой профиль"
+    ? localizedCategories.program[values.program] ?? values.program ?? ""
+    : profiles[activeProfile].subtitle;
+  byId("student-program").textContent = program ? program + " · 1-й семестр" : "1-й семестр";
   renderMetric("attendance", values.attendance_pct, 100, "%");
   renderMetric("gpa", values.sem1_gpa, 4, " / 4");
   renderMetric("credits", values.sem1_credits_passed_pct, 100, "%");
-  byId("debt").textContent = values.tuition_debt ? "Есть" : "Нет";
-  byId("stress").textContent = number.format(values.stress_index) + " из 10";
-}
-
-function renderRoute() {
-  const selected = chosenRoutes[activeProfile];
-  for (const button of routeButtons) {
-    button.setAttribute("aria-pressed", String(button.dataset.route === selected));
-  }
-  byId("conversation").hidden = !selected;
-  planForm.hidden = !selected;
-  showPlanMessage();
-  renderPlanBadges();
-  if (!selected) return;
-
-  const { title, prompt, next } = conversations[selected];
-  byId("conversation-title").textContent = title;
-  byId("conversation-prompt").textContent = prompt;
-  byId("conversation-next").textContent = next;
-  const plan = plans[planKey(selected)];
-  planStatus.value = plan?.status ?? "planned";
-  if (!planStatus.value) planStatus.value = "planned";
-  planDate.value = plan?.date ?? "";
+  const amount = (value, unit = "") => value == null ? "—" : number.format(value) + unit;
+  const yesNo = (value) => value == null ? "—" : value ? "Есть" : "Нет";
+  byId("student-age").textContent = amount(values.age_at_enrollment);
+  byId("student-admission").textContent = amount(values.admission_score, " / 100");
+  byId("student-study").textContent = amount(values.study_hours_week, " ч/нед.");
+  byId("student-work").textContent = amount(values.part_time_job_hours, " ч/нед.");
+  byId("student-commute").textContent = amount(values.commute_km, " км");
+  byId("student-scholarship").textContent = yesNo(values.scholarship);
+  byId("debt").textContent = yesNo(values.tuition_debt);
+  byId("stress").textContent = amount(values.stress_index, " из 10");
+  const education = profiles[activeProfile].admission?.education;
+  byId("student-education").textContent = education ?? "";
+  byId("student-education").parentElement.hidden = !education;
 }
 
 function applyFormValues(values) {
-  for (const [name, value] of Object.entries(values)) {
-    form.elements.namedItem(name).value = value;
+  const profile = profiles[activeProfile];
+  const [demoInstitute, demoDirection] = (profile.subtitle ?? "").split(" · ");
+  const admission = profile.admission ?? {};
+  const institute = form.elements.namedItem("institute");
+  const direction = form.elements.namedItem("direction");
+  institute.value = admission.institute ?? (Object.hasOwn(institutes, demoInstitute) ? demoInstitute : "");
+  updateDirections(institute, direction);
+  direction.value = admission.direction ?? [...direction.options].find(
+    ({ value }) => value.split(" — ")[0] === demoDirection
+  )?.value ?? "";
+  form.elements.namedItem("education").value = admission.education ?? "";
+  for (const name of Object.keys(labels)) {
+    if (name === "program") continue;
+    const value = values[name];
+    form.elements.namedItem(name).value = name === "high_school_gpa" && value != null
+      ? admission.schoolGrade ?? Math.max(2, Math.round(value * 125) / 100)
+      : name === "financial_aid_usd_k" && value != null ? value * RUB_PER_THOUSAND_USD : value ?? "";
   }
+}
+
+function studentProfile(name, values, admission = {}) {
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const subtitle = [admission.institute, admission.direction?.split(" — ")[0]].filter(Boolean).join(" · ") || "Мой профиль";
+  return { name, initials, avatar: "avatar-blue", subtitle, values, admission };
+}
+
+function restoreStudents() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(studentStorageKey) ?? "{}");
+    for (const [key, profile] of Object.entries(saved ?? {})) {
+      if (key.startsWith("own-") && typeof profile?.name === "string" && profile.name.trim()
+        && profile.values && typeof profile.values === "object" && !Array.isArray(profile.values)) {
+        profiles[key] = studentProfile(profile.name, profile.values, profile.admission ?? {});
+      }
+    }
+  } catch {
+    return;
+  }
+}
+
+function renderProfileButtons() {
+  profileList.replaceChildren(...Object.entries(profiles).map(([key, profile]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "profile-button";
+    button.dataset.profile = key;
+    button.setAttribute("aria-pressed", String(key === activeProfile));
+    const avatar = document.createElement("span");
+    avatar.className = `avatar ${profile.avatar}`;
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = profile.initials;
+    const copy = document.createElement("span");
+    copy.className = "profile-button-copy";
+    const name = document.createElement("strong");
+    name.textContent = profile.name;
+    const subtitle = document.createElement("small");
+    subtitle.textContent = profile.subtitle;
+    copy.append(name, subtitle);
+    const arrow = document.createElement("span");
+    arrow.className = "profile-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "›";
+    button.append(avatar, copy, arrow);
+    return button;
+  }));
+}
+
+function setCreatingStudent(enabled) {
+  creatingStudent = enabled;
+  studentNameField.hidden = !enabled;
+  studentNameInput.disabled = !enabled;
+  studentNameInput.required = enabled;
+  calculate.textContent = enabled ? "Сохранить студента" : activeProfile.startsWith("own-") ? "Сохранить изменения" : "Обновить оценку";
+  reset.textContent = enabled ? "Отмена" : "Вернуть исходные данные";
+  byId("parameters-title").textContent = enabled ? "Анкета нового студента" : "Анкета студента";
+  byId("form-intro").textContent = enabled
+    ? "Заполните анкету. Сохранённые профили доступны в этом браузере."
+    : "Измените значения профиля, чтобы проверить, как меняется оценка.";
+}
+
+function showStudentListMessage(message = "") {
+  const status = byId("student-list-message");
+  status.textContent = message;
+  status.hidden = !message;
+}
+
+function removeStudent() {
+  const key = activeProfile;
+  if (!key.startsWith("own-")) return;
+  const { name } = profiles[key];
+  if (!window.confirm(`Удалить профиль «${name}» из этого браузера?`)) return;
+
+  const remaining = Object.fromEntries(Object.entries(profiles).filter(
+    ([id]) => id.startsWith("own-") && id !== key
+  ));
+  try {
+    localStorage.setItem(studentStorageKey, JSON.stringify(remaining));
+  } catch {
+    showStudentListMessage("Браузер не смог удалить профиль.");
+    return;
+  }
+
+  delete profiles[key];
+  const remainingPlans = Object.fromEntries(Object.entries(readPlans()).filter(([id]) => !id.startsWith(`${key}/`)));
+  let message = "Профиль удалён.";
+  try {
+    localStorage.setItem(planStorageKey, JSON.stringify(remainingPlans));
+  } catch {
+    message = "Профиль удалён. Браузер не смог очистить сохранённый план.";
+  }
+  openProfile("support");
+  renderProfileButtons();
+  showStudentListMessage(message);
+  profileList.querySelector('[aria-pressed="true"]')?.focus();
 }
 
 function openProfile(key) {
   activeProfile = key;
+  deleteStudent.hidden = !key.startsWith("own-");
+  showStudentListMessage();
+  setCreatingStudent(false);
   displayedValues = profiles[key].values;
-  for (const button of profileButtons) {
+  for (const button of profileList.querySelectorAll("[data-profile]")) {
     button.setAttribute("aria-pressed", String(button.dataset.profile === key));
   }
   renderProfile(displayedValues);
-  renderRoute();
   if (formReady) applyFormValues(displayedValues);
   if (!formUnavailable) showFormMessage("");
   calculateRisk(displayedValues);
@@ -211,34 +322,51 @@ function openProfile(key) {
 
 function renderPrediction(prediction) {
   const percent = prediction.score * 100;
-  const threshold = prediction.threshold * 100;
   const high = prediction.dropout === 1;
-  riskPanel.dataset.level = high ? "high" : "low";
+  riskPanel.style.setProperty("--risk-percent", percent + "%");
   const sign = document.createElement("span");
   sign.textContent = "%";
   riskScore.replaceChildren(number.format(percent), sign);
   riskStatus.textContent = high ? "Повышенный риск" : "Низкий риск";
   riskStatus.hidden = false;
   byId("risk-bar").style.width = percent + "%";
-  byId("risk-marker").style.left = threshold + "%";
   riskMeter.setAttribute("aria-valuenow", percent.toFixed(2));
-  riskMeter.setAttribute("aria-valuetext", number.format(percent) + " %, порог " + number.format(threshold) + " %");
+  riskMeter.setAttribute("aria-valuetext", number.format(percent) + " %");
   riskMeter.hidden = false;
-  riskThreshold.textContent = "Порог модели · " + number.format(threshold) + "%";
-  riskThreshold.hidden = false;
   riskMessage.textContent = high
     ? "Стоит предложить встречу и обсудить, где нужна помощь."
     : "Поддержка доступна, если студент хочет обсудить трудности.";
 }
 
+function missingProfileFields(values) {
+  return Object.keys(labels).filter((name) => values[name] == null || values[name] === "");
+}
+
+function missingProfileMessage(fields) {
+  const names = fields.slice(0, 4).map((name) => name === "program" ? "институт и направление" : labels[name]);
+  const remaining = fields.length - names.length;
+  return `Для расчёта заполните: ${names.join("; ")}${remaining > 0 ? ` (ещё ${remaining})` : ""}.`;
+}
+
 async function calculateRisk(values, fromForm = false) {
   pendingPrediction?.abort();
+  const missing = missingProfileFields(values);
+  if (missing.length) {
+    pendingPrediction = null;
+    riskPanel.style.removeProperty("--risk-percent");
+    riskResult.setAttribute("aria-busy", "false");
+    riskScore.textContent = "—";
+    riskStatus.hidden = riskMeter.hidden = retry.hidden = true;
+    riskMessage.textContent = missingProfileMessage(missing);
+    calculate.disabled = !formReady;
+    return;
+  }
   const controller = new AbortController();
   pendingPrediction = controller;
-  delete riskPanel.dataset.level;
+  riskPanel.style.removeProperty("--risk-percent");
   riskResult.setAttribute("aria-busy", "true");
   riskScore.textContent = "—";
-  riskStatus.hidden = riskMeter.hidden = riskThreshold.hidden = retry.hidden = true;
+  riskStatus.hidden = riskMeter.hidden = retry.hidden = true;
   riskMessage.textContent = "Загружаем оценку…";
   calculate.disabled = true;
 
@@ -279,6 +407,37 @@ async function calculateRisk(values, fromForm = false) {
   }
 }
 
+function labelledField(text, field) {
+  const label = document.createElement("label");
+  label.append(text, field);
+  return label;
+}
+
+function updateDirections(institute, direction) {
+  direction.replaceChildren(new Option("", ""));
+  for (const name of Object.keys(institutes[institute.value] ?? {})) {
+    direction.add(new Option(name, name));
+  }
+}
+
+function appendAdmissionFields(grid) {
+  const institute = document.createElement("select");
+  institute.name = "institute";
+  institute.add(new Option("", ""));
+  for (const [name, label] of Object.entries(instituteLabels)) institute.add(new Option(label, name));
+  const direction = document.createElement("select");
+  direction.name = "direction";
+  updateDirections(institute, direction);
+  institute.addEventListener("change", () => updateDirections(institute, direction));
+  const education = document.createElement("input");
+  education.name = "education";
+  education.type = "text";
+  education.maxLength = 100;
+  education.placeholder = "Например, колледж или второе высшее";
+  grid.append(labelledField("Институт", institute), labelledField("Направление", direction),
+    labelledField("Предыдущее образование", education));
+}
+
 function createFormGroup(title, definitions, fields, categories) {
   const group = document.createElement("fieldset");
   const legend = document.createElement("legend");
@@ -287,6 +446,10 @@ function createFormGroup(title, definitions, fields, categories) {
   grid.className = "form-grid";
 
   for (const [name, labelText] of Object.entries(definitions)) {
+    if (name === "program") {
+      appendAdmissionFields(grid);
+      continue;
+    }
     const label = document.createElement("label");
     label.textContent = labelText;
     let field;
@@ -295,7 +458,9 @@ function createFormGroup(title, definitions, fields, categories) {
       field = document.createElement("select");
       const options = binaryFields.has(name)
         ? [["Нет", 0], ["Да", 1]]
-        : categories[name].map(value => [localizedCategories[name]?.[value] ?? value, value]);
+        : categories[name].filter((value) => name !== "gender" || ["Female", "Male"].includes(value))
+          .map(value => [localizedCategories[name]?.[value] ?? value, value]);
+      field.add(new Option("", ""));
       for (const [text, value] of options) field.add(new Option(text, value));
     } else {
       const schema = fields[name];
@@ -304,10 +469,14 @@ function createFormGroup(title, definitions, fields, categories) {
       field.step = schema.type === "integer" ? "1" : "any";
       if (schema.minimum !== undefined) field.min = schema.minimum;
       if (schema.maximum !== undefined) field.max = schema.maximum;
+      if (name === "high_school_gpa") {
+        field.min = 2;
+        field.max = 5;
+        field.step = "any";
+      }
     }
 
     field.name = name;
-    field.required = true;
     label.append(field);
     grid.append(label);
   }
@@ -320,6 +489,7 @@ async function setupForm() {
   const response = await fetch("/form-options");
   if (!response.ok) throw new Error("Анкета недоступна");
   const { fields, categories } = await response.json();
+  modelPrograms = new Set(categories.program);
   byId("form-fields").replaceChildren(
     ...groups.map(([title, definitions]) => createFormGroup(title, definitions, fields, categories))
   );
@@ -327,40 +497,35 @@ async function setupForm() {
   formReady = true;
   calculate.disabled = Boolean(pendingPrediction);
   reset.disabled = false;
+  addStudent.disabled = false;
 }
 
-for (const button of profileButtons) {
-  button.disabled = false;
-  button.addEventListener("click", () => {
-    if (button.dataset.profile !== activeProfile) openProfile(button.dataset.profile);
-  });
-}
-for (const button of routeButtons) {
-  button.addEventListener("click", () => {
-    const route = button.dataset.route;
-    chosenRoutes[activeProfile] = chosenRoutes[activeProfile] === route ? undefined : route;
-    renderRoute();
-    if (chosenRoutes[activeProfile]) byId("conversation").scrollIntoView({ block: "nearest" });
-  });
-}
-
-byId("form-link").addEventListener("click", () => { byId("parameters").open = true; });
-planForm.addEventListener("input", () => showPlanMessage());
-planForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const route = chosenRoutes[activeProfile];
-  if (!route) return;
-  const updated = { ...plans, [planKey(route)]: { status: planStatus.value, date: planDate.value } };
-  try {
-    localStorage.setItem(planStorageKey, JSON.stringify(updated));
-    plans = updated;
-    renderPlanBadges();
-    showPlanMessage("План сохранён в этом браузере.");
-  } catch {
-    showPlanMessage("Браузер не смог сохранить план.");
-  }
+restoreStudents();
+renderProfileButtons();
+profileList.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-profile]");
+  if (button && (button.dataset.profile !== activeProfile || creatingStudent)) openProfile(button.dataset.profile);
 });
-document.querySelector('nav a[href="#about"]').addEventListener("click", () => { byId("about").open = true; });
+deleteStudent.addEventListener("click", removeStudent);
+addStudent.addEventListener("click", () => {
+  setCreatingStudent(true);
+  for (const field of form.querySelectorAll("input, select")) field.value = "";
+  updateDirections(form.elements.namedItem("institute"), form.elements.namedItem("direction"));
+  const parameters = byId("parameters");
+  parameters.open = true;
+  showFormMessage("");
+  studentNameInput.focus({ preventScroll: true });
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  requestAnimationFrame(() => parameters.scrollIntoView({ behavior, block: "start" }));
+});
+byId("form-link").addEventListener("click", () => { byId("parameters").open = true; });
+byId("support-jump").addEventListener("click", (event) => {
+  event.preventDefault();
+  const routes = byId("routes");
+  byId("routes-title").focus({ preventScroll: true });
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  routes.scrollIntoView({ behavior, block: "start" });
+});
 reset.addEventListener("click", () => {
   openProfile(activeProfile);
   showFormMessage("Исходные значения восстановлены.");
@@ -368,9 +533,54 @@ reset.addEventListener("click", () => {
 form.addEventListener("input", () => showFormMessage("Обновите оценку, чтобы применить изменения."));
 form.addEventListener("submit", event => {
   event.preventDefault();
+  const data = new FormData(form);
+  const institute = data.get("institute");
+  const direction = data.get("direction");
+  const education = data.get("education").trim();
+  const grade = data.get("high_school_gpa");
+  const schoolGrade = grade === "" ? null : Number(grade);
+  const legacyProgram = !creatingStudent && activeProfile.startsWith("own-") && !profiles[activeProfile].admission?.direction
+    ? profiles[activeProfile].values.program
+    : null;
+  const program = institutes[institute]?.[direction] ?? (!institute && !direction ? legacyProgram : null);
   const values = {};
-  for (const [name, value] of new FormData(form)) {
-    values[name] = Object.hasOwn(localizedCategories, name) ? value : Number(value);
+  for (const name of Object.keys(labels)) {
+    const value = data.get(name);
+    if (name === "program") {
+      values[name] = modelPrograms.has(program) ? program : null;
+    } else {
+      values[name] = value === "" || value == null ? null : name === "gender" ? value : Number(value);
+    }
+  }
+  values.high_school_gpa = schoolGrade == null ? null : schoolGrade * 0.8;
+  if (values.financial_aid_usd_k != null) values.financial_aid_usd_k /= RUB_PER_THOUSAND_USD;
+  const newName = creatingStudent ? studentNameInput.value.trim() : "";
+  if (creatingStudent && !newName) {
+    showFormMessage("Введите имя или псевдоним.", true);
+    studentNameInput.focus();
+    return;
+  }
+  const missing = missingProfileFields(values);
+  if (creatingStudent || activeProfile.startsWith("own-")) {
+    const key = creatingStudent ? `own-${globalThis.crypto?.randomUUID?.() ?? Date.now()}` : activeProfile;
+    const name = creatingStudent ? newName : profiles[key].name;
+    const profile = studentProfile(name, values, { institute, direction, education, schoolGrade });
+    const saved = Object.fromEntries(Object.entries(profiles).filter(([id]) => id.startsWith("own-")));
+    try {
+      localStorage.setItem(studentStorageKey, JSON.stringify({ ...saved, [key]: profile }));
+    } catch {
+      showFormMessage("Браузер не смог сохранить профиль.", true);
+      return;
+    }
+    profiles[key] = profile;
+    openProfile(key);
+    renderProfileButtons();
+    showFormMessage(missing.length ? `Анкета сохранена. ${missingProfileMessage(missing)}` : "Анкета сохранена. Рассчитываем оценку…");
+    return;
+  }
+  if (missing.length) {
+    showFormMessage(missingProfileMessage(missing), true);
+    return;
   }
   showFormMessage("Рассчитываем оценку…");
   calculateRisk(values, true);

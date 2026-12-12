@@ -74,6 +74,11 @@ def home():
     return FileResponse(ROOT / "site" / "index.html")
 
 
+@app.get("/model", include_in_schema=False)
+def model_page():
+    return FileResponse(ROOT / "site" / "model.html")
+
+
 @app.get("/health")
 def health(request: Request):
     return {"status": "ok", "model": "student_blend", "public_macro_f1": 0.81827,
