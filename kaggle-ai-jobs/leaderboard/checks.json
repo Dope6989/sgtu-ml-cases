@@ -1,0 +1,35 @@
+{
+  "files": {
+    "ai_10_winner_mix.csv": {
+      "sha256": "ca0bf0fc9caf3be16afa39b979605f4fae78694ceb6e8cd8bdad69eb55cf1116",
+      "match": true,
+      "positive": 80,
+      "public_macro_f1": 0.90511
+    },
+    "04_gp_qda.csv": {
+      "sha256": "602fbb6e747b9e136b8d3fef651e832b491dbf1a97fa4f39562105610193536d",
+      "match": true,
+      "positive": 79,
+      "public_macro_f1": 0.90511
+    }
+  },
+  "threshold": 0.47,
+  "disagreements": 5,
+  "mode": "\u041f\u0435\u0440\u0435\u043e\u0431\u0443\u0447\u0435\u043d\u0438\u0435",
+  "runtime_packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "threadpoolctl": "3.6.0",
+    "joblib": "1.5.3"
+  },
+  "local_training_packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "threadpoolctl": "3.6.0",
+    "joblib": "1.5.3"
+  }
+}

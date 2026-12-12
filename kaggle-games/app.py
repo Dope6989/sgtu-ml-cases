@@ -13,14 +13,14 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from leaderboard.v7 import predict as score_games
+from leaderboard.final import predict as score_games
 from scenarios import EXTRA_AGE_RATINGS, build_form
 
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 TITLE = "Станет ли компьютерная игра хитом?"
-DEFAULT_MODEL_PATH = Path("leaderboard/model.joblib")
+DEFAULT_MODEL_PATH = Path("leaderboard/game_1_fint.joblib")
 
 
 class Comparison(BaseModel):
@@ -38,6 +38,9 @@ class Prediction(BaseModel):
 async def lifespan(app):
     model_path = ROOT / Path(getenv("GAMES_MODEL_PATH") or DEFAULT_MODEL_PATH)
     bundle = joblib.load(model_path)
+    if "base" in bundle:
+        bundle["input_columns"] = bundle["base"]["input_columns"]
+        bundle["name"] = "game-" + bundle["best"]
     app.state.bundle = bundle
     app.state.form = build_form(bundle["input_columns"])
     # v7 sets native library thread limits around prediction, so keep those calls sequential.
@@ -112,6 +115,7 @@ def score_profiles(profiles, request):
             rows[name] = rows[name].map(lambda value: value if pd.isna(value) or value in options else "Other")
         elif key == "age":
             rows[name] = rows[name].replace(EXTRA_AGE_RATINGS)
+    rows = rows.infer_objects()
     with request.app.state.prediction_lock:
         scores = score_games(request.app.state.bundle, rows)
     return [Prediction(target=float(score)) for score in scores]

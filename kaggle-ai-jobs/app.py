@@ -12,13 +12,14 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
+from leaderboard.winner import scores as ensemble_scores
 from profiles import FIELDS, build_form
 
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 TITLE = "Заменит ли ИИ человека?"
-DEFAULT_MODEL_PATH = Path("experiments/new-methods/model.joblib")
+DEFAULT_MODEL_PATH = Path("leaderboard/winner_mix.joblib")
 
 
 class Comparison(BaseModel):
@@ -40,6 +41,8 @@ async def lifespan(app):
     bundle = joblib.load(model_path)
     if tuple(bundle["features"]) != FIELDS:
         raise RuntimeError("Схема модели не совпадает с формой профессии.")
+    if bundle.get("default_method") == "winner_mix":
+        bundle["name"] = "winner_mix"
     app.state.bundle = bundle
     app.state.form = build_form((ROOT / "DATA_DICTIONARY.md").read_text(encoding="utf-8"))
     yield
@@ -94,7 +97,10 @@ def score_profiles(profiles, request):
     for profile in profiles:
         validate_profile(profile, fields)
     frame = pd.DataFrame(profiles, columns=FIELDS, dtype=float)
-    scores = bundle["model"].predict_proba(frame)[:, 1]
+    if bundle.get("default_method") == "winner_mix":
+        scores = ensemble_scores(bundle, frame)["Winner mix"]
+    else:
+        scores = bundle["model"].predict_proba(frame)[:, 1]
     threshold = bundle["threshold"]
     return [Prediction(job_at_risk=int(score >= threshold), probability=float(score), threshold=threshold)
             for score in scores]
