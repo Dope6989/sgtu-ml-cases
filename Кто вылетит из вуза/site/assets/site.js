@@ -160,15 +160,15 @@ function renderMetric(id, value, max, unit) {
   byId(id + "-bar").style.width = (value / max * 100) + "%";
 }
 
-function renderProfile(values) {
+function renderProfile(values, subtitle = profiles[activeProfile].subtitle) {
   const { name, initials, avatar } = profiles[activeProfile];
   const photo = byId("student-avatar");
   photo.textContent = initials;
   photo.className = "avatar student-avatar " + avatar;
   byId("student-name").textContent = name;
-  const program = profiles[activeProfile].subtitle === "Мой профиль"
+  const program = subtitle === "Мой профиль"
     ? localizedCategories.program[values.program] ?? values.program ?? ""
-    : profiles[activeProfile].subtitle;
+    : subtitle;
   byId("student-program").textContent = program ? program + " · 1-й семестр" : "1-й семестр";
   renderMetric("attendance", values.attendance_pct, 100, "%");
   renderMetric("gpa", values.sem1_gpa, 4, " / 4");
@@ -209,9 +209,13 @@ function applyFormValues(values) {
   }
 }
 
+function programLabel({ institute, direction }) {
+  return [institute, direction?.split(" — ")[0]].filter(Boolean).join(" · ") || "Мой профиль";
+}
+
 function studentProfile(name, values, admission = {}) {
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-  const subtitle = [admission.institute, admission.direction?.split(" — ")[0]].filter(Boolean).join(" · ") || "Мой профиль";
+  const subtitle = programLabel(admission);
   return { name, initials, avatar: "avatar-blue", subtitle, values, admission };
 }
 
@@ -348,7 +352,7 @@ function missingProfileMessage(fields) {
   return `Для расчёта заполните: ${names.join("; ")}${remaining > 0 ? ` (ещё ${remaining})` : ""}.`;
 }
 
-async function calculateRisk(values, fromForm = false) {
+async function calculateRisk(values, submittedProgram) {
   pendingPrediction?.abort();
   const missing = missingProfileFields(values);
   if (missing.length) {
@@ -389,15 +393,15 @@ async function calculateRisk(values, fromForm = false) {
     if (!response.ok) throw new Error("Сбой расчёта");
 
     displayedValues = values;
-    renderProfile(values);
+    renderProfile(values, submittedProgram);
     renderPrediction(result);
-    if (fromForm) showFormMessage("Показатели и оценка обновлены.");
+    if (submittedProgram) showFormMessage("Показатели и оценка обновлены.");
   } catch {
     if (controller.signal.aborted) return;
     riskMessage.textContent = "Не удалось получить оценку.";
     retry.hidden = false;
-    retry.onclick = () => calculateRisk(values, fromForm);
-    if (fromForm) showFormMessage("Не удалось обновить оценку. Попробуйте ещё раз.", true);
+    retry.onclick = () => calculateRisk(values, submittedProgram);
+    if (submittedProgram) showFormMessage("Не удалось обновить оценку. Попробуйте ещё раз.", true);
   } finally {
     if (pendingPrediction === controller) {
       pendingPrediction = null;
@@ -583,7 +587,7 @@ form.addEventListener("submit", event => {
     return;
   }
   showFormMessage("Рассчитываем оценку…");
-  calculateRisk(values, true);
+  calculateRisk(values, programLabel({ institute, direction }));
 });
 
 openProfile(activeProfile);

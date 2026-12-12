@@ -27,7 +27,15 @@ let calendar = [];
 let customDays = [];
 
 const time = (hour) => `${String(hour).padStart(2, "0")}:00`;
-const dayName = (day) => day.name ?? `День ${day.day} · ${day.weekday.toLowerCase()}`;
+const inputNumber = new Intl.NumberFormat("ru-RU", { maximumSignificantDigits: 17 });
+function dayName(day) {
+  if (!day.name) return `День ${day.day} · ${day.weekday.toLowerCase()}`;
+  if (!Number.isFinite(day.inputTemperature) || !Number.isFinite(day.inputRain)) {
+    return `${day.name} · ориентир №${day.day}`;
+  }
+  const rain = day.inputRain === 0 ? "без дождя" : `${inputNumber.format(day.inputRain)} мм осадков`;
+  return `${day.name} · ${inputNumber.format(day.inputTemperature)} °C · ${rain}`;
+}
 const seriesColor = (index) => colors[index] ?? `hsl(${(17 + index * 137.508) % 360} 56% 40%)`;
 const comparisonSelectors = () => [...comparisonDays.querySelectorAll("select")];
 
@@ -107,8 +115,12 @@ function saveCustomDay() {
     return;
   }
   const name = dateFormat.format(date);
-  const existing = customDays.find((day) => day.name === name && day.day === base.day);
-  const day = existing ?? { id: `custom-${crypto.randomUUID()}`, day: base.day, name };
+  const existing = customDays.find((day) => day.name === name && day.day === base.day
+    && day.inputTemperature === temperature && day.inputRain === rain);
+  const day = existing ?? {
+    id: `custom-${crypto.randomUUID()}`, day: base.day, name,
+    inputTemperature: temperature, inputRain: rain,
+  };
   if (!existing) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...customDays, day]));
@@ -315,7 +327,9 @@ async function update() {
       const key = own ? String(own.day) : id;
       if (!requested.has(key)) requested.set(key, getForecast(key, controller.signal));
       const forecast = await requested.get(key);
-      return own ? { ...forecast, name: own.name, isAnalog: true } : forecast;
+      if (!own) return forecast;
+      const { name, inputTemperature, inputRain } = own;
+      return { ...forecast, name, inputTemperature, inputRain, isAnalog: true };
     }));
     if (controller.signal.aborted) return;
     forecasts = results;
