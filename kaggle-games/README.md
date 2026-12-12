@@ -2,7 +2,7 @@
 
 Оцениваем успех игры по характеристикам до релиза. Сервис позволяет сравнить несколько сценариев и увидеть, как меняется прогноз при изменении цены, бюджета или интереса аудитории. ROC-AUC оценивает порядок прогнозов. Калибровка для реального рынка отдельно не проверялась.
 
-[Сервис](https://sgtu-ml-game-releases.onrender.com/) · [Ноутбук](final/solution.ipynb) · [Конкурс](https://www.kaggle.com/competitions/case3-game) · [Версия на Kaggle](https://www.kaggle.com/code/halo6989/final-game)
+[Ссылка на сайт](https://sgtu-ml-game-releases.onrender.com/) · [Ноутбук](final/solution.ipynb) · [Конкурс](https://www.kaggle.com/competitions/case3-game) · [Версия на Kaggle](https://www.kaggle.com/code/halo6989/final-game)
 
 ## Запуск
 
