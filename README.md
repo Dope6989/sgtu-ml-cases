@@ -6,10 +6,10 @@
 
 | Кейс и инструкция | Сайт | Основная модель | Публичный результат | Материалы |
 |---|---|---|---|---|
-| [Заменит ли ИИ человека?](kaggle-ai-jobs/) | [Заменит ли ИИ человека?](https://sgtu-ml-professions.onrender.com/) | Winner Mix | Macro-F1 **0,90511** | [Ноутбук](kaggle-ai-jobs/final/solution.ipynb) · [CSV](kaggle-ai-jobs/final/submission.csv) |
-| [Станет ли компьютерная игра хитом?](kaggle-games/) | [Станет ли компьютерная игра хитом?](https://sgtu-ml-game-releases.onrender.com/) | Final Game · fint | ROC-AUC **0,88058** | [Ноутбук](kaggle-games/final/solution.ipynb) · [CSV](kaggle-games/final/submission.csv) |
-| [Прогнозирование спроса на велопрокат](kaggle-bikes/) | [Прогнозирование спроса на велопрокат](https://sgtu-ml-bike-rentals.onrender.com/) | Bike Rhythm | MAE **57,39542** | [Ноутбук](kaggle-bikes/final/solution.ipynb) · [CSV](kaggle-bikes/final/submission.csv) |
-| [Риск прекращения обучения](sgtu-dropout/) | [Поддержка студентов](https://sgtu-ml-student-support.onrender.com/) | Student Blend | Macro-F1 **0,81827** | [Ноутбук](sgtu-dropout/final/solution.ipynb) · [CSV](sgtu-dropout/final/submission.csv) |
+| [Заменит ли ИИ человека?](kaggle-ai-jobs/) | [Ссылка](https://sgtu-ml-professions.onrender.com/) | Winner Mix | Macro-F1 **0,90511** | [Ноутбук](kaggle-ai-jobs/final/solution.ipynb) · [CSV](kaggle-ai-jobs/final/submission.csv) |
+| [Станет ли компьютерная игра хитом?](kaggle-games/) | [Ссылка](https://sgtu-ml-game-releases.onrender.com/) | Final Game · fint | ROC-AUC **0,88058** | [Ноутбук](kaggle-games/final/solution.ipynb) · [CSV](kaggle-games/final/submission.csv) |
+| [Прогнозирование спроса на велопрокат](kaggle-bikes/) | [Ссылка](https://sgtu-ml-bike-rentals.onrender.com/) | Bike Rhythm | MAE **57,39542** | [Ноутбук](kaggle-bikes/final/solution.ipynb) · [CSV](kaggle-bikes/final/submission.csv) |
+| [Риск прекращения обучения](sgtu-dropout/) | [Ссылка](https://sgtu-ml-student-support.onrender.com/) | Student Blend | Macro-F1 **0,81827** | [Ноутбук](sgtu-dropout/final/solution.ipynb) · [CSV](sgtu-dropout/final/submission.csv) |
 
 ## Локальная демонстрация
 
