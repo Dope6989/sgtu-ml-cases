@@ -12,14 +12,14 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
-from leaderboard.winner import scores as ensemble_scores
+from final.winner import scores as ensemble_scores
 from profiles import FIELDS, build_form
 
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 TITLE = "Заменит ли ИИ человека?"
-DEFAULT_MODEL_PATH = Path("leaderboard/winner_mix.joblib")
+DEFAULT_MODEL_PATH = Path("final/winner_mix.joblib")
 
 
 class Comparison(BaseModel):

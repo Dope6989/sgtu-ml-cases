@@ -16,14 +16,14 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
-from leaderboard.final import predict as score_games
+from final.inference import predict as score_games
 from scenarios import EXTRA_AGE_RATINGS, build_form
 
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 TITLE = "Станет ли компьютерная игра хитом?"
-DEFAULT_MODEL_PATH = Path("leaderboard/game_1_fint.joblib")
+DEFAULT_MODEL_PATH = Path("final/game_1_fint.joblib")
 
 
 class Comparison(BaseModel):
@@ -66,7 +66,7 @@ def render_product_page(model_path, model_name):
     if metadata:
         for link in metadata.links:
             sources.append(f'<a href="{escape(str(link.url))}">{escape(link.label)}</a>')
-    sources.append('<a href="https://github.com/Dope6989/sgtu-ml-cases/tree/main/kaggle-games/leaderboard">Материалы моделей в репозитории</a>')
+    sources.append('<a href="https://github.com/Dope6989/sgtu-ml-cases/tree/submission-clean/kaggle-games/final">Материалы моделей в репозитории</a>')
     sources.append('<a href="https://www.kaggle.com/competitions/case3-game/leaderboard">Лидерборд Kaggle</a>')
     metric = metadata.roc_auc if metadata else None
     score = f'<strong>{escape(metric)}</strong> · ROC-AUC на публичном лидерборде.' if metric else (

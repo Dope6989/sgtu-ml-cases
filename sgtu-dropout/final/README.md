@@ -6,14 +6,13 @@
 
 ## Запуск
 
-Используйте Python 3.12. Из папки с этим README установите зависимости командой `python -m pip install -r requirements.txt`. Положите файлы train.csv, test.csv и sample_submission.csv из [конкурса](https://www.kaggle.com/competitions/sgtu-student-dropout-2026/data) в папку data рядом с reproduce.py или в корне кейса. Можно указать путь к этим файлам через переменную окружения DROPOUT.
+Используйте Python 3.12. Из папки с этим README установите зависимости командой `python -m pip install -r ../requirements.txt`. Положите файлы train.csv, test.csv и sample_submission.csv из [конкурса](https://www.kaggle.com/competitions/sgtu-student-dropout-2026/data) в папку data рядом с reproduce.py или в корне кейса. Можно указать путь к этим файлам через переменную окружения DROPOUT.
 
 - `python reproduce.py` загрузит model.joblib и сверит прогнозы с submission.csv.
 - `python reproduce.py --train` обучит лучшую версию с нуля и повторит проверку.
 - `python validate_final.py` заново рассчитает локальную проверку. Она занимает больше времени, чем одно обучение.
-- `python reproduce.py --train --name student_brier` воспроизведёт первую попытку. Названия остальных перечислены в scores.csv.
 
-Файл solution.ipynb запускается из этой папки в Jupyter. Для установки Jupyter при необходимости используйте `python -m pip install jupyterlab`. Исходные данные конкурса в копию не включены. В папке attempts лежат остальные отправленные CSV. Ничего из этой папки не отправляется автоматически. Обучение и повторные отправки допустимы только до закрытия приёма работ.
+Файл solution.ipynb запускается из этой папки в Jupyter. Для установки Jupyter при необходимости используйте `python -m pip install jupyterlab`. Исходные данные конкурса в копию не включены. Обучение и повторные отправки допустимы только до закрытия приёма работ.
 
 Прогнозируем риск прекращения обучения по данным на конец первого семестра. Доля класса 1 составляет 22%. Macro-F1 даёт одинаковый вес качеству обоих классов. Дополнительно проверяем полноту класса риска. Данные синтетические и не подходят для решений об отчислении людей.
 

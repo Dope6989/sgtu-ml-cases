@@ -1,0 +1,95 @@
+{
+  "fint": {
+    "file": "game_1_fint.joblib",
+    "weights": {
+      "A": 1.0,
+      "B": -0.08,
+      "Q": -0.1,
+      "jspread": 0.07,
+      "maxiter600": 0.08,
+      "md32": 1.1,
+      "mdzero": 0.5,
+      "qmean": 0.9,
+      "soft15": 0.2,
+      "soft20": 0.85,
+      "spread": 0.135,
+      "u12": 5.95
+    },
+    "public": 0.88058,
+    "sha256": "b3d12c189a150d61536d57b8a122c9760577edc1a91e25f540fbacf1098c6cfe"
+  },
+  "finsoft": {
+    "file": "game_2_finsoft.joblib",
+    "weights": {
+      "A": 1.0,
+      "B": -0.08,
+      "Q": -0.1,
+      "jspread": 0.07,
+      "maxiter600": 0.08,
+      "md32": 1.1,
+      "mdzero": 0.5,
+      "qmean": 0.9,
+      "soft15": 0.2,
+      "soft20": 0.85,
+      "spread": 0.105,
+      "u12": 5.7
+    },
+    "public": 0.88054,
+    "sha256": "897894c6c9fafb1032dedb2018cff8589c5e405a9793e4a22fb327746e9b5c90"
+  },
+  "lastmv": {
+    "file": "game_3_lastmv.joblib",
+    "weights": {
+      "A": 1.0,
+      "B": -0.08,
+      "Q": -0.1,
+      "jspread": 0.07,
+      "maxiter600": 0.08,
+      "md32": 1.1,
+      "mdzero": 0.5,
+      "qmean": 0.9,
+      "soft20": 0.85,
+      "spread": 0.105,
+      "u12": 5.8
+    },
+    "public": 0.8805,
+    "sha256": "5ec608fec00ea4e6f453c10d86f39177c711fe9f6b35b008f384df15714013c2"
+  },
+  "lastv": {
+    "file": "game_4_lastv.joblib",
+    "weights": {
+      "A": 1.0,
+      "B": -0.08,
+      "Q": -0.1,
+      "jspread": 0.07,
+      "maxiter600": 0.08,
+      "md32": 1.1,
+      "mdzero": 0.5,
+      "qmean": 0.9,
+      "soft20": 0.85,
+      "spread": 0.105,
+      "u12": 5.35
+    },
+    "public": 0.88048,
+    "sha256": "4ec1fcaa5b3f6393453fd32f01d928a4009fc9c20b5e2b96c9de2d6a3e01f1f4"
+  },
+  "lastrob": {
+    "file": "game_5_lastrob.joblib",
+    "weights": {
+      "A": 1.0,
+      "B": -0.08,
+      "Q": -0.1,
+      "jspread": 0.07,
+      "maxiter600": 0.08,
+      "md32": 1.1,
+      "mdzero": 0.5,
+      "qmean": 0.9,
+      "soft15": 0.2,
+      "soft20": 0.85,
+      "spread": 0.055,
+      "u12": 5.7
+    },
+    "public": 0.88039,
+    "sha256": "2cd357e46d2e5207ebc9a866a65ca3f340aaec4194cc96874684c34ee9faad1d"
+  }
+}

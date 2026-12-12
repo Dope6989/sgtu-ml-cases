@@ -71,7 +71,7 @@ app.mount("/assets", StaticFiles(directory=ROOT / "site" / "assets"), name="asse
 
 @app.get("/", include_in_schema=False)
 def home():
-    return FileResponse(ROOT / "index.html")
+    return FileResponse(ROOT / "site" / "index.html")
 
 
 @app.get("/health")

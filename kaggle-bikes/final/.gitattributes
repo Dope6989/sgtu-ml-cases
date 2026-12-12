@@ -1,2 +1,0 @@
-# Preserve byte-for-byte copies of Kaggle submissions.
-*.csv -text whitespace=cr-at-eol

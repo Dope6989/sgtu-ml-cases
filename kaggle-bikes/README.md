@@ -10,7 +10,7 @@
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-site.txt
 .\.venv\Scripts\python.exe -X utf8 -m uvicorn app:app --host 127.0.0.1 --port 8002
 ```
 
@@ -20,10 +20,9 @@ python -m venv .venv
 
 ## Воспроизведение
 
-Скачайте [файлы конкурса](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/data) в папку `data/`. В папке кейса выполните `python final/reproduce.py` для сверки модели или `python final/reproduce.py --train` для повторного обучения. Подробнее в [инструкции](final/README.md).
+Скачайте [файлы конкурса](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/data) в папку `data/`. В папке кейса выполните `python final/reproduce.py` для сверки модели или `python final/reproduce.py --train` для повторного обучения. Подробнее о различиях при переобучении и о проверке сохранённых весов в [инструкции](final/README.md).
 
 Сайт загружает `final/model.joblib` и `final/calendar.joblib`. Погодные признаки, вклад регрессий и поправка около полуночи рассчитаны заранее для фиксированного календаря. FastAPI запускает нейросети и CatBoost при запросе и объединяет результаты. Для пересборки календаря после замены модели выполните `python final/export_calendar.py`. Вне конкурсных дней качество не проверялось.
 
-Прежние `train.py`, `model.joblib`, `metrics.json`, `submission.csv` в корне кейса и материалы `leaderboard/` относятся к базовой версии с двумя CatBoost. Сайт использует файлы из `final/`.
 
 Исходные данные предоставил S. V. Easwaramoorthy (2020) через UCI Machine Learning Repository. Организаторы Kaggle адаптировали данные для соревнования, а скрипт собирает из них погодные признаки. [Исходный набор](https://doi.org/10.24432/C5F62R) · [Лицензия CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

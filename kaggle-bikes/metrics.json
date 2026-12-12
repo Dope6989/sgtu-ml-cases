@@ -1,7 +1,0 @@
-{
-  "validation_mae": 65.9269042723653,
-  "validation_days": 62,
-  "validation_seed": 42,
-  "training_days": 310,
-  "submission_rows": 1320
-}

@@ -7,3 +7,12 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Local competition downloads and notebook outputs
+**/data/*.csv
+**/data/*.zip
+**/final/outputs/
+**/final/final_*/
+**/final/validation_rebuilt.csv
+**/final/*_rebuilt.joblib
+catboost_info/

@@ -8,10 +8,13 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from train import DAY, ROOT, WEEKDAYS
+from pathlib import Path as FilePath
 from serving import load_bundle, predict_rentals
 
 
+ROOT = FilePath(__file__).resolve().parent
+DAY = "День наблюдения"
+WEEKDAYS = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
 SITE = ROOT / "site"
 DEMOS = {172: "Сухой будний день", 212: "Дождливый выходной", 132: "Прокат закрыт"}
 

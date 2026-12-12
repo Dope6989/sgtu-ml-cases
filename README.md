@@ -1,27 +1,45 @@
-# Четыре кейса машинного обучения СГТУ
+# Четыре задачи машинного обучения • СГТУ
 
-## Сайты
+Команда **«Мы не тестили» / We didn't test** · Kaggle **Halo6989** · СИБИНТЕК-СОФТ × СГТУ, 2026
 
-- **Заменит ли ИИ человека?** — [открыть сайт](https://sgtu-ml-professions.onrender.com/) · [код интерфейса](kaggle-ai-jobs/site/).
-- **Станет ли компьютерная игра хитом?** — [открыть сайт](https://sgtu-ml-game-releases.onrender.com/) · [код интерфейса](kaggle-games/site/).
-- **Велопрокат** — [открыть сайт](https://sgtu-ml-bike-rentals.onrender.com/) · [код интерфейса](kaggle-bikes/site/).
-- **Поддержка студентов** — [открыть сайт](https://sgtu-ml-student-support.onrender.com/) · [код интерфейса](sgtu-dropout/site/).
+Каждый сервис загружает одну основную модель. В четырёх папках сохранены все 11 финальных вариантов. В таблице приведены результаты на открытой части Kaggle за 12 декабря 2026 года. Для Macro-F1 и ROC-AUC большее значение лучше, для MAE — меньшее.
 
-Команда **We didn't test**. Здесь собраны исходники, ноутбуки, сохранённые модели, прогнозы Kaggle и прототипы мини-сервисов. Результаты ниже зафиксированы 12 декабря 2026 года на публичных лидербордах.
+| Кейс и инструкция | Сервис | Основная модель | Публичный результат | Материалы |
+|---|---|---|---|---|
+| [Заменит ли ИИ человека?](kaggle-ai-jobs/) | [Опросник](https://sgtu-ml-professions.onrender.com/) | Winner Mix | Macro-F1 **0,90511** | [Ноутбук](kaggle-ai-jobs/final/solution.ipynb) · [CSV](kaggle-ai-jobs/final/submission.csv) |
+| [Станет ли игра хитом?](kaggle-games/) | [Сравнение игр](https://sgtu-ml-game-releases.onrender.com/) | Final Game · fint | ROC-AUC **0,88058** | [Ноутбук](kaggle-games/final/solution.ipynb) · [CSV](kaggle-games/final/submission.csv) |
+| [Спрос на велопрокат](kaggle-bikes/) | [Почасовой прогноз](https://sgtu-ml-bike-rentals.onrender.com/) | Bike Rhythm | MAE **57,39542** | [Ноутбук](kaggle-bikes/final/solution.ipynb) · [CSV](kaggle-bikes/final/submission.csv) |
+| [Риск прекращения обучения](sgtu-dropout/) | [Кабинет куратора](https://sgtu-ml-student-support.onrender.com/) | Student Blend | Macro-F1 **0,81827** | [Ноутбук](sgtu-dropout/final/solution.ipynb) · [CSV](sgtu-dropout/final/submission.csv) |
 
-| Кейс | Лучший результат команды | Автор отправки и метод | Основные материалы |
-| --- | ---: | --- | --- |
-| Кто вылетит из вуза? | Macro-F1 0,81827 | Halo6989, Student Blend | [Код и сервис](sgtu-dropout/) · [Ноутбук](sgtu-dropout/final/solution.ipynb) · [Kaggle](https://www.kaggle.com/competitions/sgtu-student-dropout-2026/leaderboard) |
-| Станет ли компьютерная игра хитом? | ROC-AUC 0,88058 | Halo6989, Final Game | [Код и сервис](kaggle-games/) · [Ноутбук](kaggle-games/leaderboard/final-game.ipynb) · [Kaggle](https://www.kaggle.com/competitions/case3-game/leaderboard) |
-| Заменит ли ИИ человека? | Macro-F1 0,90511 | Halo6989, Winner mix | [Код и сервис](kaggle-ai-jobs/) · [Ноутбук](kaggle-ai-jobs/leaderboard/final-ai.ipynb) · [Kaggle](https://www.kaggle.com/competitions/will-ai-replace-humans/leaderboard) |
-| Прогноз спроса на велопрокат | MAE 57,39542 | Halo6989, Bike Rhythm | [Код и сервис](kaggle-bikes/) · [Ноутбук](kaggle-bikes/final/solution.ipynb) · [Kaggle](https://www.kaggle.com/competitions/bike-rental-ml-hackathon-2026/leaderboard) |
+## Локальная демонстрация
 
-## Материалы для защиты
+Установите Python 3.12. Из корня репозитория выполните команды ниже. Вместо `kaggle-games` можно выбрать любую папку из таблицы. Для запуска сервиса все данные и веса уже подготовлены.
 
-- Инструкции по локальному запуску кабинета куратора находятся в [README кейса про вуз](sgtu-dropout/).
-- В [presentation/](presentation/) можно хранить презентацию, PDF, изображения и сценарий выступления.
-- Исходные конкурсные CSV скачиваются из вкладки **Data** соответствующего конкурса и помещаются в `data/` нужного кейса. В Git хранятся код, метрики, прогнозы и документация к данным.
+```bash
+cd kaggle-games
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-site.txt
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
 
-## Публикация сайтов
+В Windows PowerShell замените команду активации на `.\.venv\Scripts\Activate.ps1`. Откройте [интерфейс](http://127.0.0.1:8000/) и выберите пример. В [документации API](http://127.0.0.1:8000/docs) можно отправить собственный запрос. Для одновременного запуска используйте разные порты.
 
-[Конфигурация Render](render.yaml) запускает четыре отдельных веб-сервиса на плане Free. Подключите этот репозиторий в разделе Blueprints и выберите ветку `main`. Каждому сервису Render выдаёт отдельный адрес. Для прогнозов используются сохранённые в репозитории модели. [Документация Render](https://render.com/docs/infrastructure-as-code)
+## Проверка решения
+
+В каждом кейсе `site/` содержит интерфейс, `app.py` — API и проверку ввода. В `final/` находятся ноутбук, обученные модели, результаты проверки и файлы прогнозов. Основной прогноз всегда называется `submission.csv`.
+
+1. Откройте инструкцию кейса и скачайте выданные организаторами CSV из раздела Data на Kaggle. Сохраните их в `data/` внутри папки кейса. Исходные таблицы конкурса в репозиторий не входят.
+2. Из папки кейса в активном окружении выполните `python -m pip install -r requirements.txt`, затем `python -m jupyterlab`.
+3. Откройте `final/solution.ipynb` в новом ядре и выполните все ячейки по порядку. В играх и велопрокате по умолчанию идёт сверка сохранённых моделей. Для повторного обучения включите `RETRAIN = True`. Условия сверки и ограничения описаны в каждом кейсе.
+
+Для проверки четырёх приложений без конкурсных CSV выполните из корня проекта в чистом окружении Python 3.12
+
+```bash
+python -m pip install -r kaggle-ai-jobs/requirements.txt -r kaggle-games/requirements.txt -r kaggle-bikes/requirements.txt -r sgtu-dropout/requirements.txt
+python verify.py
+```
+
+Проверка запускает приложения в отдельных процессах, загружает страницы и ресурсы, выполняет прогнозы и проверяет отклонение некорректных запросов. Загружайте только доверенные файлы joblib.
+
+[Материалы для защиты](presentation/) · [Конфигурация Render](render.yaml). Опубликованные сайты настроены на ветку `main`. Локальный запуск использует текущее состояние скачанной ветки.

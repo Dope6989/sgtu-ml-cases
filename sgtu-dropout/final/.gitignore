@@ -1,3 +1,7 @@
 /data/
 /final_*/
 /validation_rebuilt.csv
+/student_blend.csv
+/student_blend.joblib
+/submission_mlp.csv
+/submission_mlp.joblib

@@ -1,3 +1,7 @@
 /data/
 /final_*/
 /validation_rebuilt.csv
+/bike_rhythm.csv
+/bike_rhythm.joblib
+/bike_context.csv
+/bike_context.joblib

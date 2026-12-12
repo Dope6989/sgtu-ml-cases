@@ -1,6 +1,6 @@
 """Schema and fictional release profiles for the v7 comparison site."""
 
-from leaderboard.v7 import AGE_RATINGS, RANGES
+from final.v7 import AGE_RATINGS, RANGES
 
 
 GENRES = {
