@@ -18,9 +18,10 @@ services:
     branch: main
     rootDir: .
     buildFilter:
-      paths:
-        - "Заменит ли ИИ человека/**"
-        - render.yaml
+      ignoredPaths:
+        - "**/*.md"
+        - "presentation/**"
+        - verify.py
     buildCommand: cd "Заменит ли ИИ человека" && python -m pip install -r requirements-site.txt
     startCommand: cd "Заменит ли ИИ человека" && exec python -X utf8 -m uvicorn app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -34,9 +35,10 @@ services:
     branch: main
     rootDir: .
     buildFilter:
-      paths:
-        - "Станет ли компьютерная игра хитом/**"
-        - render.yaml
+      ignoredPaths:
+        - "**/*.md"
+        - "presentation/**"
+        - verify.py
     buildCommand: cd "Станет ли компьютерная игра хитом" && python -m pip install -r requirements-site.txt
     startCommand: cd "Станет ли компьютерная игра хитом" && exec python -X utf8 -m uvicorn app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -50,9 +52,10 @@ services:
     branch: main
     rootDir: .
     buildFilter:
-      paths:
-        - "Прогнозирование спроса на велопрокат/**"
-        - render.yaml
+      ignoredPaths:
+        - "**/*.md"
+        - "presentation/**"
+        - verify.py
     buildCommand: cd "Прогнозирование спроса на велопрокат" && python -m pip install -r requirements-site.txt
     startCommand: cd "Прогнозирование спроса на велопрокат" && exec python -X utf8 -m uvicorn app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -66,9 +69,10 @@ services:
     branch: main
     rootDir: .
     buildFilter:
-      paths:
-        - "Кто вылетит из вуза/**"
-        - render.yaml
+      ignoredPaths:
+        - "**/*.md"
+        - "presentation/**"
+        - verify.py
     buildCommand: cd "Кто вылетит из вуза" && python -m pip install -r requirements-site.txt
     startCommand: cd "Кто вылетит из вуза" && exec python -X utf8 -m uvicorn app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
